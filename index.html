@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homenagem de Final de Ano • Turma do 4º Ano (2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+              display: ['"Fredoka"', 'sans-serif'],
+            },
+          },
+        },
+      };
+    }
+  </script>
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    /* Efeitos cinematográficos de transição entre slides */
+    @keyframes transFade {
+      0% { opacity: 0.88; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes transSlide {
+      0% { opacity: 0.9; transform: translateX(32px) scale(0.985); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes transZoom {
+      0% { opacity: 0.88; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes transReveal {
+      0% { opacity: 0.9; transform: translateY(20px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .slide-anim-fade,
+    .slide-anim-slide,
+    .slide-anim-zoom,
+    .slide-anim-reveal {
+      opacity: 1;
+    }
+
+    .slide-anim-fade {
+      animation: transFade 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-anim-slide {
+      animation: transSlide 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-anim-zoom {
+      animation: transZoom 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide-anim-reveal {
+      animation: transReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide-anim-fade,
+      .slide-anim-slide,
+      .slide-anim-zoom,
+      .slide-anim-reveal {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    html, body {
+      min-height: 100vh;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Garante funcionamento básico mesmo sem internet ou se o CDN do Tailwind for bloqueado */
+    .hidden { display: none !important; }
+    #presentationModal:not(.hidden) {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #020617;
+    }
+
+    #presTopBar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background-color: #0f172a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #presBottomBar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      background-color: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #authModal:not(.hidden),
+    #changePasswordModal:not(.hidden),
+    #rosterModal:not(.hidden),
+    #driveExtraModal:not(.hidden),
+    #firebaseConfigModal:not(.hidden) {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      background-color: rgba(2, 6, 23, 0.85) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 1rem !important;
+    }
+
+    #authModal > div,
+    #changePasswordModal > div,
+    #rosterModal > div,
+    #driveExtraModal > div,
+    #firebaseConfigModal > div {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-radius: 1.5rem !important;
+      padding: 1.5rem !important;
+      width: 100% !important;
+      max-width: 26rem !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    #editModeWrapper:not(.hidden) {
+      display: block !important;
+      min-height: 100vh;
+      background-color: #f8fafc;
+      color: #0f172a;
+      position: relative;
+      z-index: 50;
+    }
+
+    #slideStage {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      position: relative !important;
+      z-index: 5 !important;
+    }
+
+    .student-pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .student-photo-card {
+      position: relative;
+      width: 100%;
+      height: 50vh;
+      min-height: 240px;
+      max-height: 460px;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background-color: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .student-photo-card img,
+    .cover-photo-box img {
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+
+    .cover-card-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+      max-width: 1024px;
+      background-color: #0f172a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .cover-card-box {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    .cover-photo-box {
+      width: 100%;
+      height: 46vh;
+      min-height: 240px;
+      max-height: 440px;
+      background-color: #000000;
+    }
+
+    .event-media-img {
+      display: block;
+      max-width: 100%;
+      max-height: 65vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 1.5rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-800 antialiased selection:bg-amber-200 selection:text-blue-950 overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- MODO DE APRESENTAÇÃO EM TELA CHEIA (INICIA AUTOMATICAMENTE)            -->
+  <!-- ===================================================================== -->
+  <div id="presentationModal" onclick="handlePresentationUserTap()" class="fixed inset-0 z-40 bg-slate-950 text-white flex flex-col justify-between overflow-hidden">
+    <!-- Barra Superior -->
+    <div id="presTopBar" onclick="event.stopPropagation()" class="relative z-30 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-slate-900/95 border-b border-white/10 backdrop-blur-md shrink-0">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-amber-400 text-blue-950 font-display font-bold flex items-center justify-center text-sm shadow shrink-0">
+          4º
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base text-white leading-tight">
+              Homenagem • Turma do 4º Ano (2026)
+            </h1>
+            <span id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">
+              💾 Modo Local
+            </span>
+          </div>
+          <p id="slideStepBadge" class="text-[11px] text-amber-300 font-semibold">
+            1. Foto Principal da Turma
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="slideCounterText" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-blue-100">
+          1 / 2
+        </span>
+
+        <button type="button" id="btnToggleMusic" onclick="event.stopPropagation(); togglePresentationMusic()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition cursor-pointer">
+          <span id="musicIcon">🔊</span>
+          <span id="musicStatusLabel" class="hidden sm:inline">Música Ativa</span>
+        </button>
+
+        <button type="button" id="btnOpenEditModal" onclick="event.stopPropagation(); openEditAuthModal()" style="background-color:#fbbf24;color:#172554;font-weight:700;padding:0.45rem 0.85rem;border-radius:0.75rem;border:none;cursor:pointer;position:relative;z-index:9999;pointer-events:auto;" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs shadow transition cursor-pointer">
+          <span>✏️</span>
+          <span>Editar Homenagem</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso -->
+    <div class="w-full h-1 bg-slate-800 shrink-0">
+      <div id="slideProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400 transition-all duration-500" style="width: 10%;"></div>
+    </div>
+
+    <!-- Banner discreto caso o navegador bloqueie o som automático -->
+    <div id="audioUnlockBanner" class="hidden relative z-20 mx-auto mt-2 px-4 py-1.5 rounded-full bg-amber-400/95 text-blue-950 font-bold text-xs shadow-lg cursor-pointer" onclick="event.stopPropagation(); unlockAudioNow()">
+      🎵 Clique aqui para ativar a música de fundo da homenagem
+    </div>
+
+    <!-- Palco Central dos Slides -->
+    <div id="slideStage" class="flex-1 flex items-center justify-center p-4 sm:p-6 overflow-y-auto overflow-x-hidden"></div>
+
+    <!-- Barra Inferior de Controles -->
+    <div id="presBottomBar" onclick="event.stopPropagation()" class="relative z-30 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-slate-900/95 border-t border-white/10 backdrop-blur-md shrink-0">
+      <div class="flex items-center gap-2">
+        <select id="presentationMusicSelect" onchange="changeMusicTrack(this.value)" class="bg-slate-800 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+          <option value="lembrancas">🎵 Lembranças da Escola</option>
+          <option value="aquarela">🎶 Aquarela da Infância</option>
+          <option value="conquista">✨ Conquista do 4º Ano</option>
+          <option value="custom" id="presCustomTrackOption" class="hidden">🎧 Música Personalizada</option>
+        </select>
+
+        <select onchange="updateSlideSpeed(this.value)" title="Tempo por slide" class="hidden sm:block bg-slate-800 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+          <option value="4000">⏱️ 4s / slide</option>
+          <option value="6000" selected>⏱️ 6s / slide</option>
+          <option value="9000">⏱️ 9s / slide</option>
+          <option value="12000">⏱️ 12s / slide</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="prevSlide()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+          ◀ Anterior
+        </button>
+        <button id="btnPlayPause" onclick="toggleAutoPlay()" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+          ⏸ Pausar
+        </button>
+        <button onclick="nextSlide()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+          Próximo ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODO DE EDIÇÃO DA PROFESSORA (PROTEGIDO POR SENHA)                    -->
+  <!-- ===================================================================== -->
+  <div id="editModeWrapper" class="hidden min-h-screen bg-slate-50 text-slate-800">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-900 to-blue-700 text-amber-300 font-display font-bold flex items-center justify-center text-lg shadow">
+            4º
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base sm:text-lg text-blue-950 leading-tight">
+              Painel da Professora • 4º Ano (2026)
+            </h1>
+            <p class="text-xs text-slate-500">
+              Organize as fotos, caricaturas, vídeos e trilha sonora
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-700/20 transition cursor-pointer">
+            <span>📂</span>
+            <span>Importar HTML Anterior</span>
+            <input type="file" accept=".html,text/html" class="hidden" onchange="importPreviousHtmlBackup(event)" />
+          </label>
+
+          <button onclick="copyFullHtmlForVSCode()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-sky-700/20 transition cursor-pointer">
+            <span>📋</span>
+            <span>Copiar Código p/ VS Code</span>
+          </button>
+
+          <button onclick="convertAllExistingImagesToWebP()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-purple-700/20 transition cursor-pointer">
+            <span>⚡</span>
+            <span>Converter Fotos p/ WebP</span>
+          </button>
+
+          <button onclick="exportSelfContainedHtml(true)" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 transition cursor-pointer">
+            <span>🌐</span>
+            <span>Baixar Compacto (Google Sites)</span>
+          </button>
+
+          <button onclick="exportSelfContainedHtml(false)" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-700/25 transition cursor-pointer">
+            <span>💾</span>
+            <span>Baixar Alta Qualidade</span>
+          </button>
+
+          <button onclick="openPasswordChangeModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer">
+            <span>🔑</span>
+            <span>Alterar Senha</span>
+          </button>
+
+          <button onclick="saveAndStartPresentation()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-800 to-blue-700 hover:from-blue-900 hover:to-blue-800 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-800/25 transition cursor-pointer">
+            <span>▶</span>
+            <span>Iniciar Apresentação</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Painel de Configurações Gerais, Transições, Música e Importação em Lote -->
+    <section class="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white border-b-4 border-amber-400">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/15 space-y-5">
+
+          <!-- Guia Visual de Compartilhamento com Pais e Alunos -->
+          <div class="bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">☁️</span>
+              <div>
+                <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">
+                  Compartilhamento e Sincronização das Fotos
+                </h3>
+                <p id="editCloudHelpText" class="text-xs text-blue-100 mt-0.5 leading-relaxed">
+                  Quando conectado à nuvem (<strong>☁️ Salvo na Nuvem</strong>), todas as fotos e alterações ficam visíveis automaticamente para qualquer pessoa que abrir o link. Para publicar no Google Sites, use <strong>"Baixar Compacto (Google Sites)"</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="openFirebaseConfigModal()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow transition cursor-pointer">
+                ⚙️ Conectar Banco de Dados
+              </button>
+              <button onclick="forceSyncAllToCloud()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition cursor-pointer">
+                🔄 Sincronizar Tudo Agora
+              </button>
+              <div id="editCloudStatusBox" class="px-3.5 py-2 rounded-xl bg-slate-950/60 border border-emerald-400/40 text-emerald-300 font-bold text-xs">
+                ☁️ Verificando nuvem...
+              </div>
+            </div>
+          </div>
+
+          <!-- Escolha de Música e Efeito de Transição -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-950/50 p-4 rounded-xl border border-white/10">
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">🎵 Trilha Sonora Automática</label>
+              <select id="editMusicSelect" onchange="changeMusicTrack(this.value)" class="w-full bg-slate-900 border border-white/20 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="lembrancas">🎵 Lembranças da Escola (Suave)</option>
+                <option value="aquarela">🎶 Aquarela da Infância (Alegre)</option>
+                <option value="conquista">✨ Conquista do 4º Ano (Emocionante)</option>
+                <option value="custom" id="editCustomTrackOption" class="hidden">🎧 Música MP3/WAV Enviada</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">✨ Efeito de Transição entre Slides</label>
+              <select id="editTransitionSelect" onchange="changeTransitionEffect(this.value)" class="w-full bg-slate-900 border border-white/20 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="variado">✨ Variado Automático (Recomendado)</option>
+                <option value="fade">🌫️ Dissolvência Suave (Fade)</option>
+                <option value="slide">➡️ Deslizamento Elegante (Slide)</option>
+                <option value="zoom">🔍 Zoom Cinematográfico</option>
+                <option value="reveal">⬆️ Revelação Leve</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-amber-300 mb-1">🎧 Enviar Música Própria (Opcional)</label>
+              <label class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-600/45 border border-blue-400/40 text-blue-100 font-semibold text-xs sm:text-sm cursor-pointer transition">
+                <span>📂</span>
+                <span id="customAudioFileName">Escolher arquivo MP3 / WAV</span>
+                <input type="file" accept="audio/*" class="hidden" onchange="handleCustomAudioUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Botões de Importação de Arquivos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="flex flex-col justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xl">🏫</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Capa</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-white">1. Foto Principal</p>
+                <p class="text-[11px] text-blue-200 mt-0.5">Foto oficial da turma reunida</p>
+              </div>
+              <input type="file" accept="image/*" class="hidden" onchange="handleMainPhotoUpload(event)" />
+            </label>
+
+            <label class="flex flex-col justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xl">🧑‍🎓</span>
+                <span id="countStudentPhotos" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-400/20 text-sky-200">0 fotos</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-white">2. Fotos dos Alunos</p>
+                <p class="text-[11px] text-blue-200 mt-0.5">Selecione todas as fotos individuais</p>
+              </div>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchStudentPhotos(event)" />
+            </label>
+
+            <label class="flex flex-col justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xl">🎨</span>
+                <span id="countStudentCaricatures" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-400/20 text-purple-200">0 artes</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-white">3. Caricaturas</p>
+                <p class="text-[11px] text-blue-200 mt-0.5">Pareamento automático pelo nome</p>
+              </div>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleBatchCaricatures(event)" />
+            </label>
+
+            <label class="flex flex-col justify-between p-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 cursor-pointer transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xl">📁</span>
+                <span id="countExtraMedia" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200">0 itens</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-white">4. Pastas de Eventos</p>
+                <p class="text-[11px] text-blue-200 mt-0.5">Nomeia fotos pelo nome da pasta</p>
+              </div>
+              <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleExtraMediaUpload(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+      <!-- SEÇÃO 1: FOTO PRINCIPAL DA TURMA -->
+      <section id="capa-principal">
+        <div class="bg-white rounded-3xl shadow-xl shadow-blue-950/5 border border-amber-200/80 overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div class="lg:col-span-7 relative bg-slate-900 aspect-[16/10] lg:aspect-auto lg:h-full min-h-[260px] flex items-center justify-center overflow-hidden group">
+              <img
+                id="mainClassPhoto"
+                src=""
+                alt="Foto Principal da Turma do 4º Ano"
+                class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.02]"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none"></div>
+
+              <label class="absolute top-4 right-4 bg-white/95 hover:bg-white text-blue-950 font-semibold text-xs px-3.5 py-2 rounded-xl shadow-md cursor-pointer transition flex items-center gap-1.5">
+                <span>📷</span>
+                <span>Trocar Foto Principal</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleMainPhotoUpload(event)" />
+              </label>
+
+              <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-white">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-blue-950 font-bold text-xs shadow">
+                  ★ Slide 1 • Capa Principal
+                </span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-center">
+              <div class="inline-flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-2">
+                <span>🎓</span>
+                <span>Recordação Especial • 2026</span>
+              </div>
+              <h2 id="heroTitle" contenteditable="true" class="font-display font-bold text-2xl sm:text-3xl text-blue-950 leading-tight outline-none focus:ring-2 focus:ring-amber-400 rounded-lg px-1 -mx-1">
+                Turma do 4º Ano • 2026
+                <span class="block text-blue-700 mt-1 text-xl sm:text-2xl">Homenagem de Encerramento do Ano Letivo</span>
+              </h2>
+              <p id="heroMessage" contenteditable="true" class="mt-4 text-slate-600 text-sm sm:text-base leading-relaxed outline-none focus:ring-2 focus:ring-amber-400 rounded-lg p-1 -m-1">
+                Chegamos ao final de um ano letivo inesquecível! Cada sorriso, cada descoberta e cada amizade construída em nossa sala de aula ficará para sempre guardada no coração. Parabéns a todos os alunos do 4º Ano pelo brilho, dedicação e alegria!
+              </p>
+
+              <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-semibold">
+                  👩‍🏫 Profª Wiviani
+                </span>
+                <span id="totalSlidesBadge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-semibold">
+                  1 slide na sequência
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 2: ALUNOS EM ORDEM ALFABÉTICA (FOTO + CARICATURA) -->
+      <section id="galeria-alunos">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-900 font-bold text-xs mb-2">
+              Parte 2 • Ordem Alfabética (A – Z)
+            </span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-blue-950">
+              Nossos Alunos & Suas Caricaturas
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Na apresentação, cada aluno aparece com a foto e a caricatura lado a lado, sem legendas abaixo das imagens.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <input
+                type="text"
+                id="searchStudentInput"
+                oninput="renderStudentsGrid()"
+                placeholder="Buscar aluno..."
+                class="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-52"
+              />
+              <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+            </div>
+            <button onclick="openRosterModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              📋 Colar Lista
+            </button>
+            <button onclick="addNewStudentCard()" class="px-3.5 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              + Adicionar Aluno
+            </button>
+            <span class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">
+              Total: <span id="countStudentsTotal">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="studentsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- SEÇÃO 3: DEMAIS FOTOS E VÍDEOS DAS PASTAS -->
+      <section id="demais-fotos">
+        <div class="bg-white rounded-3xl border border-sky-200/80 shadow-lg shadow-sky-950/5 p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-xs mb-2">
+                Parte 3 • Logo após o último aluno
+              </span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-blue-950">
+                Demais Fotos e Vídeos das Pastas
+              </h2>
+              <p class="text-sm text-slate-600 mt-1">
+                Importe uma pasta inteira (ou várias subpastas de eventos) para nomear cada foto/vídeo automaticamente com o <strong>nome da pasta</strong> a que pertence.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openDriveExtraMediaModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer transition shrink-0">
+                <span>🔗</span>
+                <span>+ Link Vídeo/Foto Drive</span>
+              </button>
+
+              <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer transition shrink-0">
+                <span>📁</span>
+                <span>+ Importar Pasta de Evento</span>
+                <input type="file" webkitdirectory directory multiple class="hidden" onchange="handleExtraMediaUpload(event)" />
+              </label>
+
+              <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs sm:text-sm shadow-sm cursor-pointer transition shrink-0">
+                <span>🎬</span>
+                <span>+ Arquivos Avulsos</span>
+                <input type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleExtraMediaUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+            <span class="text-xs font-bold text-blue-950">📂 Nome padrão para arquivos avulsos (opcional):</span>
+            <input
+              type="text"
+              id="defaultEventFolderInput"
+              placeholder="Ex: Festa Junina, Carnaval, Passeio..."
+              class="flex-1 min-w-[200px] text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <button onclick="applyFolderNameToUnlabeledExtras()" class="px-3 py-1.5 rounded-xl bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-xs transition cursor-pointer">
+              Aplicar aos itens sem pasta
+            </button>
+          </div>
+
+          <div id="extraMediaGrid" class="mt-6"></div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 4: SLIDE FINAL DA PROFESSORA WIVIANI (EDITÁVEL) -->
+      <section id="encerramento-professora">
+        <div class="bg-gradient-to-br from-blue-950 via-slate-900 to-blue-950 text-white rounded-3xl border-2 border-amber-400/50 p-6 sm:p-8 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400 text-blue-950 font-bold text-xs">
+              <span>💌</span>
+              <span>Slide Final • Cartão / Mensagem de Encerramento</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-blue-950 font-bold text-xs sm:text-sm shadow cursor-pointer transition">
+                <span>🖼️</span>
+                <span>Anexar Imagem do Cartão/Poema</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleClosingImageUpload(event)" />
+              </label>
+              <button id="btnRemoveClosingImg" onclick="removeClosingImage()" class="hidden px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-semibold text-xs cursor-pointer transition">
+                ✕ Remover Imagem
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Pré-visualização da Imagem do Cartão Final -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-white/5 border border-white/15 rounded-2xl p-4 min-h-[240px]">
+              <img id="closingImagePreview" src="" alt="Cartão Final" class="hidden max-h-80 w-auto rounded-2xl shadow-lg object-contain bg-white" />
+              <div id="closingImageEmpty" class="text-center py-8 px-4">
+                <span class="text-4xl block mb-2">🌸📜</span>
+                <p class="font-display font-bold text-sm text-amber-300">Imagem do Cartão Opcional</p>
+                <p class="text-xs text-blue-200 mt-1">
+                  Clique em <strong>"Anexar Imagem do Cartão/Poema"</strong> acima para exibir a arte ilustrada inteira no último slide.
+                </p>
+              </div>
+            </div>
+
+            <!-- Texto Editável do Poema (usado se não houver imagem anexada) -->
+            <div class="lg:col-span-7">
+              <p class="text-[11px] text-amber-300/90 font-semibold mb-1.5">
+                Texto do poema (exibido automaticamente caso nenhuma imagem seja anexada):
+              </p>
+              <h3 id="closingTitleInput" contenteditable="true" class="font-display font-bold text-xl sm:text-2xl text-amber-300 outline-none focus:ring-2 focus:ring-amber-400 rounded-xl px-2 py-1">
+                O ciclo que fica e o voo que começa
+              </h3>
+              <div id="closingMessageInput" contenteditable="true" class="mt-2 text-blue-100 text-sm sm:text-base leading-relaxed whitespace-pre-line outline-none focus:ring-2 focus:ring-amber-400 rounded-xl p-3 bg-white/5 border border-white/10">Fecha-se o caderno, guarda-se o giz,
+Mas fica a história que a gente fez.
+Em cada dúvida, em cada riso,
+Cresceu um sonho, nasceu um quis.
+
+Houve dias corridos, lições difíceis,
+Páginas difíceis de virar.
+Mas junto veio a força e a coragem
+De nunca parar de tentar.
+
+Agora o sol de dezembro chama,
+O descanso chega pra renovar.
+Mas o que aprendemos fica guardado,
+Como bússola boa pra nos guiar.
+
+Vão com calma, vão com alegria,
+Levando no peito o que fomos aqui.
+Que o próximo ano traga luz e estrada,
+E um reencontro lindo por vir.
+
+PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE SENHA PARA ACESSAR O MODO DE EDIÇÃO                          -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-amber-200 text-slate-800">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl mb-3">
+        🔒
+      </div>
+      <h3 class="font-display font-bold text-xl text-blue-950">
+        Acesso ao Modo de Edição
+      </h3>
+      <p class="text-xs text-slate-600 mt-1">
+        Digite a senha da professora para adicionar ou alterar fotos, vídeos e músicas.
+      </p>
+      <div class="mt-4">
+        <input
+          type="password"
+          id="editPasswordInput"
+          onkeydown="if(event.key==='Enter') verifyEditPassword()"
+          placeholder="Digite a senha..."
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+        <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-semibold mt-1.5">
+          Senha incorreta. Tente novamente.
+        </p>
+        <p class="text-[11px] text-slate-400 mt-2">
+          Senha padrão inicial: <strong class="text-slate-600">4ano2026</strong>
+        </p>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeEditAuthModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Cancelar
+        </button>
+        <button onclick="verifyEditPassword()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm cursor-pointer">
+          Entrar na Edição
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL PARA ALTERAR SENHA                                              -->
+  <!-- ===================================================================== -->
+  <div id="changePasswordModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-blue-100 text-slate-800">
+      <h3 class="font-display font-bold text-xl text-blue-950">
+        🔑 Alterar Senha de Edição
+      </h3>
+      <p class="text-xs text-slate-600 mt-1">
+        Escolha uma nova senha para proteger o modo de edição da homenagem.
+      </p>
+      <div class="mt-4 space-y-3">
+        <input
+          type="password"
+          id="newPasswordInput"
+          placeholder="Nova senha (mínimo 4 caracteres)"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
+        <p id="changePassFeedback" class="hidden text-xs font-semibold"></p>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closePasswordChangeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Fechar
+        </button>
+        <button onclick="saveNewPassword()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm cursor-pointer">
+          Salvar Nova Senha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL LISTA DE CHAMADA                                                -->
+  <!-- ===================================================================== -->
+  <div id="rosterModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-blue-100 text-slate-800">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display font-bold text-xl text-blue-950">
+          📋 Lista de Chamada da Turma
+        </h3>
+        <button onclick="closeRosterModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-3">
+        Cole abaixo os nomes completos dos alunos (um por linha). O sistema ordena automaticamente de <strong>A a Z</strong> e vincula às fotos e caricaturas correspondentes.
+      </p>
+      <textarea
+        id="rosterTextarea"
+        rows="8"
+        placeholder="Exemplo:&#10;Adrielly Araújo de Oliveira&#10;Aldemir Miguel Menezes Bernardo&#10;Anderson Nóbrega de Oliveira"
+        class="w-full rounded-2xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      ></textarea>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeRosterModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Cancelar
+        </button>
+        <button onclick="applyRosterNames()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm cursor-pointer">
+          Aplicar Lista e Ordenar A–Z
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL ADICIONAR LINK DE VÍDEO / FOTO DO GOOGLE DRIVE                  -->
+  <!-- ===================================================================== -->
+  <div id="driveExtraModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-blue-100 text-slate-800">
+      <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold text-xs mb-1">
+        Ideal para Vídeos Pesados
+      </span>
+      <h3 class="font-display font-bold text-xl text-blue-950">
+        Adicionar Link do Google Drive
+      </h3>
+      <p class="text-xs text-slate-600 mt-1">
+        Cole o link público de um vídeo ou foto do Google Drive (certifique-se de que o compartilhamento esteja como <em>"Qualquer pessoa com o link"</em>).
+      </p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Mídia</label>
+          <select id="driveExtraTypeSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="drive-video">🎬 Vídeo do Google Drive</option>
+            <option value="image">📸 Foto do Google Drive</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Link de Compartilhamento</label>
+          <input
+            type="url"
+            id="driveExtraUrlInput"
+            placeholder="https://drive.google.com/file/d/..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Legenda do Momento</label>
+          <input
+            type="text"
+            id="driveExtraCaptionInput"
+            placeholder="Ex: Festa de Encerramento • 4º Ano"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeDriveExtraMediaModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Cancelar
+        </button>
+        <button onclick="saveDriveExtraMedia()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm cursor-pointer">
+          Adicionar Mídia
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL CONFIGURAÇÃO BANCO DE DADOS (FIREBASE / NEON)                   -->
+  <!-- ===================================================================== -->
+  <div id="firebaseConfigModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-blue-100 text-slate-800">
+      <h3 class="font-display font-bold text-xl text-blue-950">
+        ⚙️ Conectar Banco de Dados na Nuvem
+      </h3>
+      <p class="text-xs text-slate-600 mt-1">
+        Se estiver usando o <strong>Neon</strong> na Vercel, a conexão ocorre automaticamente via <code>/api/homenagem</code>. Caso queira usar Firebase, cole o <code>firebaseConfig</code> abaixo:
+      </p>
+      <textarea
+        id="customFirebaseConfigInput"
+        rows="5"
+        placeholder='{"apiKey": "...", "projectId": "..."}'
+        class="mt-3 w-full rounded-2xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+      ></textarea>
+      <p id="firebaseConfigFeedback" class="hidden text-xs font-semibold mt-1.5"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="clearCustomFirebaseConfig()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs cursor-pointer">
+          Limpar
+        </button>
+        <button onclick="closeFirebaseConfigModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Cancelar
+        </button>
+        <button onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm cursor-pointer">
+          Salvar e Conectar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Flutuante (Toast) -->
+  <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-[10000] flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/40 text-xs sm:text-sm font-semibold">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Salvo com sucesso!</span>
+  </div>
+
+  <!-- Player de Áudio Personalizado Oculto -->
+  <audio id="customAudioPlayer" loop preload="none" class="hidden"></audio>
+
+  <!-- Dados Embutidos para Exportação Autocontida -->
+  <script>
+    window.__EMBEDDED_HOMENAGEM_DATA__ = null;
+  </script>
+
+  <!-- Ponte de Armazenamento em Nuvem (Neon PostgreSQL via API Vercel + Fallback Firebase) -->
+  <script>
+    const CloudBridge = {
+      enabled: false,
+      mode: "none", // "neon" ou "firebase"
+      db: null,
+      auth: null,
+      fsOps: null,
+      user: null,
+      appId: typeof __app_id !== "undefined" ? __app_id : "default-app-id",
+      unsubscribers: [],
+
+      updateBadge(text, isOk = true) {
+        const badge = document.getElementById("cloudSyncBadge");
+        const editBox = document.getElementById("editCloudStatusBox");
+        if (badge) {
+          badge.textContent = text;
+          badge.className = isOk
+            ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold"
+            : "inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold";
+        }
+        if (editBox) {
+          editBox.textContent = text;
+        }
+      },
+
+      async tryInitNeonApi() {
+        try {
+          if (window.location.protocol === "file:") return false;
+          const res = await fetch("/api/homenagem", { method: "GET", cache: "no-store" });
+          if (!res.ok) return false;
+          const json = await res.json();
+          if (json && json.ok) {
+            this.enabled = true;
+            this.mode = "neon";
+            this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
+            if (json.data && typeof json.data === "object") {
+              Object.assign(window.appState, json.data);
+              if (typeof sortStudentsAlphabetically === "function") sortStudentsAlphabetically();
+              if (typeof saveStateToDB === "function") await saveStateToDB();
+              if (typeof renderAll === "function") renderAll();
+              if (!document.getElementById("presentationModal")?.classList.contains("hidden")) {
+                if (typeof buildSlidesList === "function") buildSlidesList();
+                if (typeof renderSlide === "function") renderSlide(0);
+              }
+            }
+            return true;
+          }
+          return false;
+        } catch (e) {
+          return false;
+        }
+      },
+
+      async saveFullStateToNeon(stateObj) {
+        if (!this.enabled || this.mode !== "neon") return false;
+        try {
+          this.updateBadge("⏳ Salvando no Neon...", true);
+          const cleanPayload = JSON.parse(JSON.stringify(stateObj));
+          // Remove vídeos muito grandes antes de enviar para a API
+          if (Array.isArray(cleanPayload.extraMedia)) {
+            cleanPayload.extraMedia = cleanPayload.extraMedia.filter(
+              (item) => !(item.type === "video" && item.dataUrl && item.dataUrl.length > 3 * 1024 * 1024)
+            );
+          }
+          const res = await fetch("/api/homenagem", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cleanPayload),
+          });
+          const json = await res.json();
+          if (res.ok && json.ok) {
+            this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
+            return true;
+          }
+          this.updateBadge("⚠️ Erro ao salvar no Neon", false);
+          return false;
+        } catch (err) {
+          console.error("Erro POST Neon:", err);
+          this.updateBadge("⚠️ Erro de conexão Neon", false);
+          return false;
+        }
+      },
+
+      async init() {
+        try {
+          // 1. Tenta conectar automaticamente à API do Neon na Vercel
+          const neonOk = await this.tryInitNeonApi();
+          if (neonOk) return true;
+
+          if (window.__EMBEDDED_HOMENAGEM_DATA__) {
+            this.updateBadge("✅ Homenagem Pronta", true);
+            return false;
+          }
+
+          let rawConfig = null;
+          if (typeof __firebase_config !== "undefined" && __firebase_config) {
+            rawConfig = __firebase_config;
+          } else if (window.appState && window.appState.customFirebaseConfig) {
+            rawConfig = window.appState.customFirebaseConfig;
+          }
+
+          if (!rawConfig) {
+            this.updateBadge("💾 Modo Local (Use Baixar Compacto)", false);
+            return false;
+          }
+
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+
+          this.fsOps = fsMod;
+          const firebaseConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+          const app = appMod.initializeApp(firebaseConfig, "homenagem-cloud-" + Date.now());
+          this.db = fsMod.getFirestore(app);
+          this.auth = authMod.getAuth(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await authMod.signInWithCustomToken(this.auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(this.auth);
+          }
+
+          return await new Promise((resolve) => {
+            authMod.onAuthStateChanged(this.auth, (user) => {
+              if (user) {
+                this.user = user;
+                this.enabled = true;
+                this.mode = "firebase";
+                this.updateBadge("☁️ Salvo na Nuvem", true);
+                this.startRealtimeListeners();
+                resolve(true);
+              }
+            });
+          });
+        } catch (err) {
+          console.warn("Cloud não disponível:", err);
+          this.updateBadge("💾 Modo Local (Use Baixar Compacto)", false);
+          return false;
+        }
+      },
+
+      getPublicBasePath() {
+        return ["artifacts", this.appId, "public", "data"];
+      },
+
+      startRealtimeListeners() {
+        if (!this.enabled || this.mode !== "firebase" || !this.db || !this.fsOps) return;
+        const { doc, onSnapshot, collection } = this.fsOps;
+        this.unsubscribers.forEach((unsub) => unsub());
+        this.unsubscribers = [];
+
+        const base = this.getPublicBasePath();
+
+        // 1. Documento principal de configurações e capa
+        const metaDocRef = doc(this.db, ...base, "homenagem_meta", "main");
+        const unsubMeta = onSnapshot(metaDocRef, (snap) => {
+          if (snap.exists() && typeof window.applyCloudMeta === "function") {
+            window.applyCloudMeta(snap.data());
+          }
+        }, (err) => console.warn("Erro listener meta:", err));
+        this.unsubscribers.push(unsubMeta);
+
+        // 2. Coleção de alunos
+        const studentsColRef = collection(this.db, ...base, "homenagem_students");
+        const unsubStudents = onSnapshot(studentsColRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => list.push(d.data()));
+          if (typeof window.applyCloudStudents === "function") {
+            window.applyCloudStudents(list);
+          }
+        }, (err) => console.warn("Erro listener students:", err));
+        this.unsubscribers.push(unsubStudents);
+
+        // 3. Coleção de lembranças extras
+        const extrasColRef = collection(this.db, ...base, "homenagem_extras");
+        const unsubExtras = onSnapshot(extrasColRef, (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => list.push(d.data()));
+          if (typeof window.applyCloudExtras === "function") {
+            window.applyCloudExtras(list);
+          }
+        }, (err) => console.warn("Erro listener extras:", err));
+        this.unsubscribers.push(unsubExtras);
+      },
+
+      async saveMeta(metaPayload) {
+        if (!this.enabled) return;
+        if (this.mode === "neon") {
+          await this.saveFullStateToNeon(window.appState);
+          return;
+        }
+        if (!this.db || !this.fsOps) return;
+        const { doc, setDoc } = this.fsOps;
+        const base = this.getPublicBasePath();
+        const metaDocRef = doc(this.db, ...base, "homenagem_meta", "main");
+        await setDoc(metaDocRef, metaPayload, { merge: true });
+      },
+
+      async saveStudent(student) {
+        if (!this.enabled || !student || !student.id) return;
+        if (this.mode === "neon") {
+          await this.saveFullStateToNeon(window.appState);
+          return;
+        }
+        if (!this.db || !this.fsOps) return;
+        const { doc, setDoc } = this.fsOps;
+        const base = this.getPublicBasePath();
+        const stRef = doc(this.db, ...base, "homenagem_students", student.id);
+        await setDoc(stRef, student);
+      },
+
+      async deleteStudent(studentId) {
+        if (!this.enabled || !studentId) return;
+        if (this.mode === "neon") {
+          await this.saveFullStateToNeon(window.appState);
+          return;
+        }
+        if (!this.db || !this.fsOps) return;
+        const { doc, deleteDoc } = this.fsOps;
+        const base = this.getPublicBasePath();
+        const stRef = doc(this.db, ...base, "homenagem_students", studentId);
+        await deleteDoc(stRef);
+      },
+
+      async saveExtra(extraItem) {
+        if (!this.enabled || !extraItem || !extraItem.id) return;
+        if (this.mode === "neon") {
+          await this.saveFullStateToNeon(window.appState);
+          return;
+        }
+        if (!this.db || !this.fsOps) return;
+        const { doc, setDoc } = this.fsOps;
+        const base = this.getPublicBasePath();
+        const exRef = doc(this.db, ...base, "homenagem_extras", extraItem.id);
+        await setDoc(exRef, extraItem);
+      },
+
+      async deleteExtra(extraId) {
+        if (!this.enabled || !extraId) return;
+        if (this.mode === "neon") {
+          await this.saveFullStateToNeon(window.appState);
+          return;
+        }
+        if (!this.db || !this.fsOps) return;
+        const { doc, deleteDoc } = this.fsOps;
+        const base = this.getPublicBasePath();
+        const exRef = doc(this.db, ...base, "homenagem_extras", extraId);
+        await deleteDoc(exRef);
+      }
+    };
+
+    window.CloudBridge = CloudBridge;
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        CloudBridge.init();
+      }, 250);
+    });
+  </script>
+
+  <!-- Lógica Principal da Aplicação -->
+  <script>
+    const DB_NAME = "Homenagem4AnoDB_v1";
+    const STORE_NAME = "appStateStore";
+    const DEFAULT_PASSWORD = "4ano2026";
+
+    let appState = {
+      editPassword: DEFAULT_PASSWORD,
+      customFirebaseConfig: "",
+      selectedMusic: "lembrancas",
+      customAudioDataUrl: "",
+      customAudioName: "",
+      transitionEffect: "variado",
+      mainPhotoDataUrl: "",
+      heroTitleHtml: `Turma do 4º Ano • 2026\n<span class="block text-blue-700 mt-1 text-xl sm:text-2xl">Homenagem de Encerramento do Ano Letivo</span>`,
+      heroMessageText: "Chegamos ao final de um ano letivo inesquecível! Cada sorriso, cada descoberta e cada amizade construída em nossa sala de aula ficará para sempre guardada no coração. Parabéns a todos os alunos do 4º Ano pelo brilho, dedicação e alegria!",
+      closingImageDataUrl: "",
+      closingTitleText: "O ciclo que fica e o voo que começa",
+      closingMessageText: "Fecha-se o caderno, guarda-se o giz,\nMas fica a história que a gente fez.\nEm cada dúvida, em cada riso,\nCresceu um sonho, nasceu um quis.\n\nHouve dias corridos, lições difíceis,\nPáginas difíceis de virar.\nMas junto veio a força e a coragem\nDe nunca parar de tentar.\n\nAgora o sol de dezembro chama,\nO descanso chega pra renovar.\nMas o que aprendemos fica guardado,\nComo bússola boa pra nos guiar.\n\nVão com calma, vão com alegria,\nLevando no peito o que fomos aqui.\nQue o próximo ano traga luz e estrada,\nE um reencontro lindo por vir.\n\nPROFª WIVIANI SIMONACI DE LIMA. 09-12-2026",
+      students: [],
+      extraMedia: []
+    };
+    window.appState = appState;
+
+    let presentationState = {
+      slides: [],
+      currentIndex: 0,
+      isPlaying: true,
+      speedMs: 6000,
+      timerId: null,
+      musicMuted: false
+    };
+
+    // =========================================================================
+    // BANCO DE DADOS LOCAL (INDEXEDDB COM FALLBACK SEGURO PARA SANDBOX/IFRAME)
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error("Tempo esgotado ao abrir IndexedDB"));
+          }
+        }, 600);
+
+        try {
+          if (!window.indexedDB) {
+            clearTimeout(timer);
+            reject(new Error("IndexedDB indisponível"));
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = (e) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              resolve(e.target.result);
+            }
+          };
+          req.onerror = (e) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(e.target.error || new Error("Erro ao abrir IndexedDB"));
+            }
+          };
+          req.onblocked = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error("IndexedDB bloqueado"));
+            }
+          };
+        } catch (err) {
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+    }
+
+    async function saveStateToDB() {
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          store.put(appState, "currentState");
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (err) {
+        console.warn("Aviso ao salvar localmente:", err);
+      }
+    }
+
+    async function loadStateFromDB() {
+      try {
+        if (window.location.hash === "#limpar" || window.location.search.includes("limpar=1")) {
+          try { indexedDB.deleteDatabase(DB_NAME); } catch (e) {}
+          return;
+        }
+        if (window.__VSCODE_LOCAL_FOTOS__ && window.__VSCODE_LOCAL_FOTOS__.ativa) {
+          const cfg = window.__VSCODE_LOCAL_FOTOS__;
+          if (cfg.fotoPrincipal) appState.mainPhotoDataUrl = cfg.fotoPrincipal;
+          if (cfg.cartaoFinal) appState.closingImageDataUrl = cfg.cartaoFinal;
+          if (Array.isArray(cfg.alunos) && cfg.alunos.length > 0) {
+            appState.students = cfg.alunos.map((a, idx) => ({
+              id: "vs_st_" + idx,
+              name: a.nome || "Aluno(a)",
+              photoUrl: a.foto || "",
+              caricatureUrl: a.caricatura || ""
+            }));
+            sortStudentsAlphabetically();
+          }
+          if (Array.isArray(cfg.eventos) && cfg.eventos.length > 0) {
+            appState.extraMedia = cfg.eventos.map((ev, idx) => ({
+              id: "vs_ex_" + idx,
+              type: ev.tipo || "image",
+              caption: ev.pasta || "Recordação do 4º Ano",
+              folderName: ev.pasta || "Recordação do 4º Ano",
+              dataUrl: ev.arquivo || ""
+            }));
+          }
+          return;
+        }
+        if (window.__EMBEDDED_HOMENAGEM_DATA__ && typeof window.__EMBEDDED_HOMENAGEM_DATA__ === "object") {
+          Object.assign(appState, window.__EMBEDDED_HOMENAGEM_DATA__);
+          return;
+        }
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const readTimeout = setTimeout(() => {
+            console.warn("Leitura do banco local demorou demais (arquivo pesado). Ignorando cache antigo.");
+            resolve();
+          }, 1200);
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get("currentState");
+          req.onsuccess = () => {
+            clearTimeout(readTimeout);
+            if (req.result && typeof req.result === "object") {
+              const saved = req.result;
+              if (Array.isArray(saved.extraMedia)) {
+                saved.extraMedia = saved.extraMedia.filter(
+                  (item) => !(item.type === "video" && item.dataUrl && item.dataUrl.length > 4 * 1024 * 1024)
+                );
+              }
+              Object.assign(appState, saved);
+            }
+            resolve();
+          };
+          req.onerror = () => {
+            clearTimeout(readTimeout);
+            resolve();
+          };
+        });
+      } catch (err) {
+        console.warn("Aviso ao carregar estado local:", err);
+      }
+    }
+
+    // =========================================================================
+    // SINCRONIZAÇÃO COM A NUVEM (FIREBASE)
+    // =========================================================================
+    async function syncMetaToCloud() {
+      if (!window.CloudBridge || !window.CloudBridge.enabled) return;
+      try {
+        await window.CloudBridge.saveMeta({
+          editPassword: appState.editPassword,
+          selectedMusic: appState.selectedMusic,
+          transitionEffect: appState.transitionEffect,
+          mainPhotoDataUrl: appState.mainPhotoDataUrl || "",
+          heroTitleHtml: appState.heroTitleHtml,
+          heroMessageText: appState.heroMessageText,
+          closingImageDataUrl: appState.closingImageDataUrl || "",
+          closingTitleText: appState.closingTitleText,
+          closingMessageText: appState.closingMessageText,
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.warn("Falha ao sincronizar meta:", e);
+      }
+    }
+
+    async function syncSingleStudentToCloud(student) {
+      if (!window.CloudBridge || !window.CloudBridge.enabled) return;
+      try {
+        await window.CloudBridge.saveStudent(student);
+      } catch (e) {
+        console.warn("Falha ao sincronizar aluno:", e);
+      }
+    }
+
+    async function syncSingleExtraToCloud(extraItem) {
+      if (!window.CloudBridge || !window.CloudBridge.enabled) return;
+      try {
+        if (extraItem.dataUrl && extraItem.dataUrl.length > 750000) return;
+        await window.CloudBridge.saveExtra(extraItem);
+      } catch (e) {
+        console.warn("Falha ao sincronizar mídia extra:", e);
+      }
+    }
+
+    async function forceSyncAllToCloud() {
+      if (!window.CloudBridge || !window.CloudBridge.enabled) {
+        showToast("Banco na nuvem ainda não conectado. Configure o Neon na Vercel ou use 'Baixar Compacto'!", "💾");
+        return;
+      }
+      if (window.CloudBridge.mode === "neon") {
+        showToast("Salvando todas as fotos no banco Neon...", "🐘");
+        const ok = await window.CloudBridge.saveFullStateToNeon(appState);
+        if (ok) {
+          showToast("Tudo salvo no Neon! Qualquer pessoa que abrir o link já verá as fotos.", "✅");
+        } else {
+          showToast("Erro ao salvar no Neon. Verifique se as fotos não passaram do limite.", "⚠️");
+        }
+        return;
+      }
+      showToast("Sincronizando todas as fotos na nuvem...", "☁️");
+      await syncMetaToCloud();
+      for (const st of appState.students) {
+        await syncSingleStudentToCloud(st);
+      }
+      for (const ex of appState.extraMedia) {
+        await syncSingleExtraToCloud(ex);
+      }
+      showToast("Todas as fotos e configurações foram salvas na nuvem!", "✅");
+    }
+
+    window.applyCloudMeta = function (data) {
+      if (!data) return;
+      if (data.editPassword) appState.editPassword = data.editPassword;
+      if (data.selectedMusic) appState.selectedMusic = data.selectedMusic;
+      if (data.transitionEffect) appState.transitionEffect = data.transitionEffect;
+      if (data.mainPhotoDataUrl !== undefined) appState.mainPhotoDataUrl = data.mainPhotoDataUrl;
+      if (data.heroTitleHtml) appState.heroTitleHtml = data.heroTitleHtml;
+      if (data.heroMessageText) appState.heroMessageText = data.heroMessageText;
+      if (data.closingImageDataUrl !== undefined) appState.closingImageDataUrl = data.closingImageDataUrl;
+      if (data.closingTitleText) appState.closingTitleText = data.closingTitleText;
+      if (data.closingMessageText) appState.closingMessageText = data.closingMessageText;
+      saveStateToDB();
+      renderAll();
+      if (!document.getElementById("presentationModal").classList.contains("hidden")) {
+        buildSlidesList();
+        renderSlide(presentationState.currentIndex);
+      }
+    };
+
+    window.applyCloudStudents = function (cloudStudents) {
+      if (!Array.isArray(cloudStudents) || cloudStudents.length === 0) return;
+      appState.students = cloudStudents;
+      sortStudentsAlphabetically();
+      saveStateToDB();
+      renderAll();
+      if (!document.getElementById("presentationModal").classList.contains("hidden")) {
+        buildSlidesList();
+        renderSlide(presentationState.currentIndex);
+      }
+    };
+
+    window.applyCloudExtras = function (cloudExtras) {
+      if (!Array.isArray(cloudExtras) || cloudExtras.length === 0) return;
+      appState.extraMedia = cloudExtras;
+      saveStateToDB();
+      renderAll();
+      if (!document.getElementById("presentationModal").classList.contains("hidden")) {
+        buildSlidesList();
+        renderSlide(presentationState.currentIndex);
+      }
+    };
+
+    // =========================================================================
+    // UTILITÁRIOS DE IMAGEM, VÍDEO E ORDEM ALFABÉTICA
+    // =========================================================================
+    function escapeXml(unsafe) {
+      return String(unsafe || "").replace(/[<>&'"]/g, (c) => {
+        switch (c) {
+          case "<": return "&lt;";
+          case ">": return "&gt;";
+          case "&": return "&amp;";
+          case "'": return "&apos;";
+          case '"': return "&quot;";
+          default: return c;
+        }
+      });
+    }
+
+    function createSvgPlaceholder(title, subtitle, bgStart, bgEnd, icon) {
+      const safeTitle = escapeXml(title);
+      const safeSub = escapeXml(subtitle);
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${bgStart}" />
+              <stop offset="100%" stop-color="${bgEnd}" />
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#g)" rx="24" />
+          <circle cx="400" cy="230" r="85" fill="rgba(255,255,255,0.14)" />
+          <text x="400" y="255" font-size="78" text-anchor="middle" fill="#ffffff">${icon}</text>
+          <text x="400" y="370" font-family="sans-serif" font-weight="bold" font-size="30" text-anchor="middle" fill="#ffffff">${safeTitle}</text>
+          <text x="400" y="415" font-family="sans-serif" font-size="20" text-anchor="middle" fill="rgba(255,255,255,0.8)">${safeSub}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_MAIN_COVER = createSvgPlaceholder(
+      "Turma do 4º Ano • 2026",
+      "Clique em 'Editar Homenagem' para adicionar a foto principal",
+      "#1e3a8a",
+      "#0f172a",
+      "🎓"
+    );
+
+    function canvasToWebPDataUrl(canvas, quality = 0.80) {
+      const webpData = canvas.toDataURL("image/webp", quality);
+      if (webpData && webpData.startsWith("data:image/webp")) {
+        return webpData;
+      }
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    function compressImageFile(file, maxWidth = 640, quality = 0.80) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvasToWebPDataUrl(canvas, quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function convertAllExistingImagesToWebP() {
+      let convertedCount = 0;
+      let bytesBefore = 0;
+      let bytesAfter = 0;
+
+      const processUrl = async (url, maxW, q) => {
+        if (!url || !url.startsWith("data:image/") || url.startsWith("data:image/svg")) {
+          return url;
+        }
+        bytesBefore += url.length;
+        const webp = await recompressDataUrl(url, maxW, q);
+        bytesAfter += webp.length;
+        if (!url.startsWith("data:image/webp") && webp.startsWith("data:image/webp")) {
+          convertedCount++;
+        }
+        return webp;
+      };
+
+      showToast("Convertendo fotos JPG/PNG para WebP otimizado...", "⚡");
+
+      if (appState.mainPhotoDataUrl) {
+        appState.mainPhotoDataUrl = await processUrl(appState.mainPhotoDataUrl, 920, 0.82);
+      }
+      if (appState.closingImageDataUrl) {
+        appState.closingImageDataUrl = await processUrl(appState.closingImageDataUrl, 1000, 0.86);
+      }
+      for (const st of appState.students) {
+        if (st.photoUrl) st.photoUrl = await processUrl(st.photoUrl, 540, 0.80);
+        if (st.caricatureUrl) st.caricatureUrl = await processUrl(st.caricatureUrl, 540, 0.80);
+      }
+      for (const ex of appState.extraMedia) {
+        if (ex.type === "image" && ex.dataUrl) {
+          ex.dataUrl = await processUrl(ex.dataUrl, 880, 0.80);
+        }
+      }
+
+      await saveStateToDB();
+      renderAll();
+
+      const savedKb = Math.max(0, Math.round((bytesBefore - bytesAfter) / 1024));
+      if (convertedCount > 0) {
+        showToast(`${convertedCount} foto(s) convertida(s) para WebP! Economia de ${savedKb} KB.`, "⚡");
+      } else {
+        showToast("Todas as fotos já estão no formato WebP leve!", "✅");
+      }
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result || "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function cleanDisplayName(filename) {
+      return String(filename || "")
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim() || "Aluno(a) do 4º Ano";
+    }
+
+    function normalizeKey(str) {
+      return String(str || "")
+        .replace(/\.[^/.]+$/, "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function findMatchingStudentIndex(key, extraFilter = () => true) {
+      if (!key) return -1;
+      let idx = appState.students.findIndex((s) => extraFilter(s) && normalizeKey(s.name) === key);
+      if (idx !== -1) return idx;
+      const firstToken = key.split(" ")[0];
+      if (firstToken && firstToken.length >= 3) {
+        idx = appState.students.findIndex(
+          (s) => extraFilter(s) && normalizeKey(s.name).split(" ")[0] === firstToken
+        );
+      }
+      return idx;
+    }
+
+    function sortStudentsAlphabetically() {
+      appState.students.sort((a, b) =>
+        (a.name || "").localeCompare(b.name || "", "pt-BR", { sensitivity: "base" })
+      );
+    }
+
+    function cleanFolderName(raw) {
+      return String(raw || "")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extractFolderCaptionFromFile(file) {
+      if (file.webkitRelativePath && file.webkitRelativePath.includes("/")) {
+        const parts = file.webkitRelativePath.split("/").filter(Boolean);
+        if (parts.length >= 2) {
+          return cleanFolderName(parts[parts.length - 2]) || "Recordação do 4º Ano";
+        }
+      }
+      const fallbackFolder = cleanFolderName(document.getElementById("defaultEventFolderInput")?.value || "");
+      return fallbackFolder || cleanDisplayName(file.name);
+    }
+
+    // =========================================================================
+    // MOTOR MUSICAL SUAVE (WEB AUDIO API + SUPORTE A MP3/WAV)
+    // =========================================================================
+    const MusicEngine = {
+      ctx: null,
+      intervalId: null,
+      step: 0,
+      isRunning: false,
+
+      tracks: {
+        lembrancas: [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63],
+        aquarela: [293.66, 369.99, 440.00, 587.33, 554.37, 440.00, 369.99, 329.63],
+        conquista: [261.63, 392.00, 440.00, 523.25, 587.33, 523.25, 440.00, 392.00]
+      },
+
+      start() {
+        if (presentationState.musicMuted) return;
+        const customPlayer = document.getElementById("customAudioPlayer");
+
+        if (appState.selectedMusic === "custom" && appState.customAudioDataUrl && customPlayer) {
+          this.stopSynth();
+          if (customPlayer.src !== appState.customAudioDataUrl) {
+            customPlayer.src = appState.customAudioDataUrl;
+          }
+          customPlayer.volume = 0.45;
+          customPlayer.play().catch(() => {
+            document.getElementById("audioUnlockBanner")?.classList.remove("hidden");
+          });
+          return;
+        }
+
+        if (customPlayer && !customPlayer.paused) {
+          customPlayer.pause();
+        }
+
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {
+              document.getElementById("audioUnlockBanner")?.classList.remove("hidden");
+            });
+          }
+          if (this.isRunning) return;
+          this.isRunning = true;
+
+          const playNote = () => {
+            if (presentationState.musicMuted || !this.ctx || this.ctx.state !== "running") return;
+            const notes = this.tracks[appState.selectedMusic] || this.tracks.lembrancas;
+            const freq = notes[this.step % notes.length];
+            this.step++;
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.9);
+          };
+
+          playNote();
+          this.intervalId = setInterval(playNote, 650);
+        } catch (e) {
+          console.warn("Aviso no motor musical:", e);
+        }
+      },
+
+      stopSynth() {
+        this.isRunning = false;
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+        }
+      },
+
+      pauseAll() {
+        this.stopSynth();
+        const customPlayer = document.getElementById("customAudioPlayer");
+        if (customPlayer && !customPlayer.paused) {
+          customPlayer.pause();
+        }
+      }
+    };
+
+    function handlePresentationUserTap() {
+      if (!presentationState.musicMuted && MusicEngine.ctx && MusicEngine.ctx.state === "suspended") {
+        unlockAudioNow();
+      }
+    }
+
+    function unlockAudioNow() {
+      if (MusicEngine.ctx && MusicEngine.ctx.state === "suspended") {
+        MusicEngine.ctx.resume().catch(() => {});
+      }
+      presentationState.musicMuted = false;
+      updateMusicButtonsUI();
+      MusicEngine.start();
+      document.getElementById("audioUnlockBanner")?.classList.add("hidden");
+    }
+
+    function togglePresentationMusic() {
+      presentationState.musicMuted = !presentationState.musicMuted;
+      updateMusicButtonsUI();
+      if (presentationState.musicMuted) {
+        MusicEngine.pauseAll();
+      } else {
+        MusicEngine.start();
+      }
+    }
+
+    function updateMusicButtonsUI() {
+      const icon = document.getElementById("musicIcon");
+      const label = document.getElementById("musicStatusLabel");
+      if (!icon || !label) return;
+      if (presentationState.musicMuted) {
+        icon.textContent = "🔇";
+        label.textContent = "Som Pausado";
+      } else {
+        icon.textContent = "🔊";
+        label.textContent = "Música Ativa";
+      }
+    }
+
+    async function changeMusicTrack(trackKey) {
+      appState.selectedMusic = trackKey;
+      document.getElementById("presentationMusicSelect").value = trackKey;
+      document.getElementById("editMusicSelect").value = trackKey;
+      await saveStateToDB();
+      await syncMetaToCloud();
+      if (!presentationState.musicMuted) {
+        MusicEngine.pauseAll();
+        MusicEngine.start();
+      }
+    }
+
+    async function handleCustomAudioUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const dataUrl = await fileToDataUrl(file);
+      appState.customAudioDataUrl = dataUrl;
+      appState.customAudioName = file.name;
+      appState.selectedMusic = "custom";
+      document.getElementById("customAudioFileName").textContent = file.name;
+      document.getElementById("presCustomTrackOption").classList.remove("hidden");
+      document.getElementById("editCustomTrackOption").classList.remove("hidden");
+      document.getElementById("presentationMusicSelect").value = "custom";
+      document.getElementById("editMusicSelect").value = "custom";
+      await saveStateToDB();
+      showToast("Música carregada com sucesso!");
+    }
+
+    async function changeTransitionEffect(effect) {
+      appState.transitionEffect = effect;
+      await saveStateToDB();
+      await syncMetaToCloud();
+      showToast("Efeito de transição atualizado!");
+    }
+
+    // =========================================================================
+    // IMPORTAÇÃO E EDIÇÃO DE FOTOS, ALUNOS E VÍDEOS
+    // =========================================================================
+    async function handleMainPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file, 760, 0.74);
+      appState.mainPhotoDataUrl = dataUrl;
+      await saveStateToDB();
+      await syncMetaToCloud();
+      renderAll();
+      showToast("Foto principal da turma atualizada!");
+    }
+
+    async function handleClosingImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const dataUrl = await compressImageFile(file, 800, 0.78);
+      appState.closingImageDataUrl = dataUrl;
+      await saveStateToDB();
+      await syncMetaToCloud();
+      renderAll();
+      showToast("Imagem do cartão final anexada com sucesso!");
+      event.target.value = "";
+    }
+
+    async function removeClosingImage() {
+      appState.closingImageDataUrl = "";
+      await saveStateToDB();
+      await syncMetaToCloud();
+      renderAll();
+      showToast("Imagem removida. O slide exibirá o poema em texto.");
+    }
+
+    async function handleBatchStudentPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      showToast(`Importando ${files.length} foto(s) de alunos...`, "🧑‍🎓");
+      for (const file of files) {
+        const cleanName = cleanDisplayName(file.name);
+        const key = normalizeKey(file.name);
+        const dataUrl = await compressImageFile(file, 420, 0.70);
+        let matchIdx = findMatchingStudentIndex(key, (s) => !s.photoUrl);
+        if (matchIdx === -1) {
+          matchIdx = appState.students.findIndex((s) => normalizeKey(s.name) === key);
+        }
+        if (matchIdx !== -1) {
+          appState.students[matchIdx].photoUrl = dataUrl;
+          await syncSingleStudentToCloud(appState.students[matchIdx]);
+        } else {
+          const newStudent = {
+            id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: cleanName,
+            photoUrl: dataUrl,
+            caricatureUrl: ""
+          };
+          appState.students.push(newStudent);
+          await syncSingleStudentToCloud(newStudent);
+        }
+      }
+      sortStudentsAlphabetically();
+      await saveStateToDB();
+      renderAll();
+      showToast(`${files.length} foto(s) de alunos importada(s)! Total na lista: ${appState.students.length}`);
+      event.target.value = "";
+    }
+
+    async function handleBatchCaricatures(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      showToast(`Pareando ${files.length} caricatura(s)...`, "🎨");
+      for (const file of files) {
+        const cleanName = cleanDisplayName(file.name);
+        const key = normalizeKey(file.name);
+        const dataUrl = await compressImageFile(file, 420, 0.70);
+        let matchIdx = findMatchingStudentIndex(key, (s) => !s.caricatureUrl);
+        if (matchIdx === -1) {
+          matchIdx = appState.students.findIndex((s) => normalizeKey(s.name) === key);
+        }
+        if (matchIdx !== -1) {
+          appState.students[matchIdx].caricatureUrl = dataUrl;
+          await syncSingleStudentToCloud(appState.students[matchIdx]);
+        } else {
+          const newStudent = {
+            id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: cleanName,
+            photoUrl: "",
+            caricatureUrl: dataUrl
+          };
+          appState.students.push(newStudent);
+          await syncSingleStudentToCloud(newStudent);
+        }
+      }
+      sortStudentsAlphabetically();
+      await saveStateToDB();
+      renderAll();
+      showToast(`${files.length} caricatura(s) pareada(s)! Total na lista: ${appState.students.length}`);
+      event.target.value = "";
+    }
+
+    async function handleSingleStudentPhoto(studentId, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      st.photoUrl = await compressImageFile(file, 420, 0.70);
+      await saveStateToDB();
+      await syncSingleStudentToCloud(st);
+      renderAll();
+      showToast(`Foto de ${st.name} atualizada!`);
+    }
+
+    async function handleSingleStudentCaricature(studentId, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      st.caricatureUrl = await compressImageFile(file, 420, 0.70);
+      await saveStateToDB();
+      await syncSingleStudentToCloud(st);
+      renderAll();
+      showToast(`Caricatura de ${st.name} atualizada!`);
+    }
+
+    async function updateStudentName(studentId, newName) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (!st) return;
+      st.name = newName.trim() || "Aluno(a) do 4º Ano";
+      sortStudentsAlphabetically();
+      await saveStateToDB();
+      await syncSingleStudentToCloud(st);
+      renderAll();
+    }
+
+    async function addNewStudentCard() {
+      const newSt = {
+        id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        name: "Novo(a) Aluno(a)",
+        photoUrl: "",
+        caricatureUrl: ""
+      };
+      appState.students.push(newSt);
+      sortStudentsAlphabetically();
+      await saveStateToDB();
+      await syncSingleStudentToCloud(newSt);
+      renderAll();
+      showToast("Cartão de aluno adicionado!");
+    }
+
+    async function removeStudentCard(studentId) {
+      appState.students = appState.students.filter((s) => s.id !== studentId);
+      await saveStateToDB();
+      if (window.CloudBridge && window.CloudBridge.enabled) {
+        await window.CloudBridge.deleteStudent(studentId);
+      }
+      renderAll();
+      showToast("Aluno removido da lista.");
+    }
+
+    async function handleExtraMediaUpload(event) {
+      const files = Array.from(event.target.files || []).filter(
+        (f) => f.type.startsWith("image/") || f.type.startsWith("video/")
+      );
+      if (files.length === 0) {
+        showToast("Nenhuma foto ou vídeo encontrado na pasta selecionada.", "⚠️");
+        return;
+      }
+      showToast(`Carregando ${files.length} arquivo(s) e identificando pastas...`, "📁");
+      const detectedFolders = new Set();
+      let skippedHeavyVideos = 0;
+
+      for (const file of files) {
+        const isVideo = file.type.startsWith("video/");
+        if (isVideo && file.size > 4 * 1024 * 1024) {
+          skippedHeavyVideos++;
+          continue;
+        }
+        const folderCaption = extractFolderCaptionFromFile(file);
+        if (file.webkitRelativePath && file.webkitRelativePath.includes("/")) {
+          detectedFolders.add(folderCaption);
+        }
+        const dataUrl = isVideo
+          ? await fileToDataUrl(file)
+          : await compressImageFile(file, 680, 0.72);
+        const item = {
+          id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          type: isVideo ? "video" : "image",
+          caption: folderCaption,
+          folderName: folderCaption,
+          dataUrl: dataUrl
+        };
+        appState.extraMedia.push(item);
+        await syncSingleExtraToCloud(item);
+      }
+      await saveStateToDB();
+      renderAll();
+      if (skippedHeavyVideos > 0) {
+        showToast(`${skippedHeavyVideos} vídeo(s) > 4MB ignorado(s) para não travar o navegador. Use '+ Link Vídeo/Foto Drive'!`, "⚠️");
+      } else if (detectedFolders.size > 0) {
+        const names = Array.from(detectedFolders).slice(0, 3).join(", ");
+        showToast(`${files.length} item(ns) nomeado(s) pela pasta: ${names}${detectedFolders.size > 3 ? "..." : ""}!`);
+      } else {
+        showToast(`${files.length} lembrança(s) adicionada(s)!`);
+      }
+      event.target.value = "";
+    }
+
+    async function applyFolderNameToUnlabeledExtras() {
+      const folderName = cleanFolderName(document.getElementById("defaultEventFolderInput")?.value || "");
+      if (!folderName) {
+        showToast("Digite o nome da pasta/evento no campo ao lado primeiro.", "⚠️");
+        return;
+      }
+      let updated = 0;
+      for (const item of appState.extraMedia) {
+        if (!item.folderName) {
+          item.caption = folderName;
+          item.folderName = folderName;
+          await syncSingleExtraToCloud(item);
+          updated++;
+        }
+      }
+      await saveStateToDB();
+      renderAll();
+      showToast(`${updated} item(ns) renomeado(s) para "${folderName}"!`);
+    }
+
+    async function updateExtraCaption(extraId, newCaption) {
+      const item = appState.extraMedia.find((x) => x.id === extraId);
+      if (!item) return;
+      item.caption = newCaption.trim();
+      item.folderName = newCaption.trim();
+      await saveStateToDB();
+      await syncSingleExtraToCloud(item);
+    }
+
+    async function removeExtraMedia(extraId) {
+      appState.extraMedia = appState.extraMedia.filter((x) => x.id !== extraId);
+      await saveStateToDB();
+      if (window.CloudBridge && window.CloudBridge.enabled) {
+        await window.CloudBridge.deleteExtra(extraId);
+      }
+      renderAll();
+      showToast("Item removido.");
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO MODO DE EDIÇÃO
+    // =========================================================================
+    function renderAll() {
+      const mainImg = document.getElementById("mainClassPhoto");
+      if (mainImg) mainImg.src = appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER;
+
+      const heroTitle = document.getElementById("heroTitle");
+      const heroMessage = document.getElementById("heroMessage");
+      const closingTitle = document.getElementById("closingTitleInput");
+      const closingMsg = document.getElementById("closingMessageInput");
+
+      if (heroTitle) heroTitle.innerHTML = appState.heroTitleHtml;
+      if (heroMessage) heroMessage.textContent = appState.heroMessageText;
+      if (closingTitle) closingTitle.textContent = appState.closingTitleText;
+      if (closingMsg) closingMsg.innerText = appState.closingMessageText;
+
+      const closingImgEl = document.getElementById("closingImagePreview");
+      const closingEmptyEl = document.getElementById("closingImageEmpty");
+      const btnRemoveClosing = document.getElementById("btnRemoveClosingImg");
+      if (closingImgEl && closingEmptyEl && btnRemoveClosing) {
+        if (appState.closingImageDataUrl) {
+          closingImgEl.src = appState.closingImageDataUrl;
+          closingImgEl.classList.remove("hidden");
+          closingEmptyEl.classList.add("hidden");
+          btnRemoveClosing.classList.remove("hidden");
+        } else {
+          closingImgEl.src = "";
+          closingImgEl.classList.add("hidden");
+          closingEmptyEl.classList.remove("hidden");
+          btnRemoveClosing.classList.add("hidden");
+        }
+      }
+
+      const photoCount = appState.students.filter((s) => !!s.photoUrl).length;
+      const carCount = appState.students.filter((s) => !!s.caricatureUrl).length;
+      document.getElementById("countStudentPhotos").textContent = `${photoCount} foto(s)`;
+      document.getElementById("countStudentCaricatures").textContent = `${carCount} arte(s)`;
+      document.getElementById("countExtraMedia").textContent = `${appState.extraMedia.length} iten(s)`;
+      document.getElementById("countStudentsTotal").textContent = appState.students.length;
+
+      const totalSlides = 1 + appState.students.length + appState.extraMedia.length + 1;
+      document.getElementById("totalSlidesBadge").textContent = `${totalSlides} slides na sequência`;
+
+      renderStudentsGrid();
+      renderExtraMediaGrid();
+    }
+
+    function renderStudentsGrid() {
+      const grid = document.getElementById("studentsGrid");
+      if (!grid) return;
+      const query = (document.getElementById("searchStudentInput")?.value || "").toLowerCase();
+      const filtered = appState.students.filter((s) =>
+        (s.name || "").toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border-2 border-dashed border-slate-200 p-10 text-center">
+            <p class="text-3xl mb-2">🧑‍🎓🎨</p>
+            <p class="font-display font-bold text-lg text-blue-950">Nenhum aluno adicionado ainda</p>
+            <p class="text-xs text-slate-500 mt-1">Use os botões acima para importar as <strong>Fotos dos Alunos</strong> e as <strong>Caricaturas</strong> em lote, ou clique em <strong>+ Adicionar Aluno</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((st, idx) => {
+          const fallbackPhoto = createSvgPlaceholder(st.name, "Foto do Aluno", "#0284c7", "#1e3a8a", "📷");
+          const fallbackCar = createSvgPlaceholder(st.name, "Caricatura", "#7c3aed", "#312e81", "🎨");
+          return `
+            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                <span class="w-6 h-6 rounded-lg bg-blue-900 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </span>
+                <input
+                  type="text"
+                  value="${(st.name || "").replace(/"/g, "&quot;")}"
+                  onchange="updateStudentName('${st.id}', this.value)"
+                  class="flex-1 font-display font-bold text-sm text-blue-950 bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none px-1"
+                />
+                <button onclick="removeStudentCard('${st.id}')" title="Remover aluno" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-1 cursor-pointer">
+                  ✕
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 p-3 bg-slate-100/70">
+                <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-slate-200 group">
+                  <img src="${st.photoUrl || fallbackPhoto}" class="w-full h-full object-cover" alt="Foto" />
+                  <label class="absolute inset-x-2 bottom-2 bg-slate-950/80 hover:bg-slate-950 text-white text-[10px] font-bold py-1.5 px-2 rounded-xl text-center cursor-pointer transition">
+                    📷 Trocar Foto
+                    <input type="file" accept="image/*" class="hidden" onchange="handleSingleStudentPhoto('${st.id}', event)" />
+                  </label>
+                </div>
+
+                <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-slate-200 group">
+                  <img src="${st.caricatureUrl || fallbackCar}" class="w-full h-full object-cover" alt="Caricatura" />
+                  <label class="absolute inset-x-2 bottom-2 bg-purple-950/85 hover:bg-purple-950 text-amber-200 text-[10px] font-bold py-1.5 px-2 rounded-xl text-center cursor-pointer transition">
+                    🎨 Trocar Arte
+                    <input type="file" accept="image/*" class="hidden" onchange="handleSingleStudentCaricature('${st.id}', event)" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderExtraMediaGrid() {
+      const grid = document.getElementById("extraMediaGrid");
+      if (!grid) return;
+      if (appState.extraMedia.length === 0) {
+        grid.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
+            <p class="text-2xl mb-1">🎉🎬</p>
+            <p class="font-display font-bold text-base text-blue-950">Nenhuma foto ou vídeo extra adicionado ainda</p>
+            <p class="text-xs text-slate-500 mt-1">Clique em <strong>+ Adicionar Fotos e Vídeos</strong> ou <strong>+ Link Vídeo/Foto Drive</strong> para preencher a parte final da homenagem.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${appState.extraMedia
+            .map((item) => {
+              let mediaPreview = "";
+              if (item.type === "video") {
+                mediaPreview = `<video src="${item.dataUrl}" class="w-full h-44 object-cover bg-black" muted playsinline></video>`;
+              } else if (item.type === "drive-video") {
+                mediaPreview = `<div class="w-full h-44 bg-slate-900 text-amber-300 flex flex-col items-center justify-center p-4 text-center"><span class="text-3xl mb-1">🎬</span><span class="text-xs font-bold">Vídeo do Google Drive</span></div>`;
+              } else {
+                mediaPreview = `<img src="${item.dataUrl}" class="w-full h-44 object-cover" alt="Lembrança" />`;
+              }
+
+              return `
+                <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col">
+                  <div class="relative">
+                    ${mediaPreview}
+                    <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-amber-300 text-[10px] font-bold backdrop-blur-sm">
+                      📁 ${escapeXml(item.caption || "Evento")}
+                    </span>
+                    <button onclick="removeExtraMedia('${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-950/75 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center cursor-pointer">
+                      ✕
+                    </button>
+                  </div>
+                  <div class="p-3">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Pasta / Nome do Evento</label>
+                    <input
+                      type="text"
+                      value="${(item.caption || "").replace(/"/g, "&quot;")}"
+                      onchange="updateExtraCaption('${item.id}', this.value)"
+                      placeholder="Nome da pasta ou evento..."
+                      class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // APRESENTAÇÃO EM TELA CHEIA (SLIDESHOW AUTOMÁTICO)
+    // =========================================================================
+    function buildSlidesList() {
+      const slides = [];
+
+      // Slide 1: Capa Principal
+      slides.push({
+        type: "cover",
+        badge: "1. Foto Principal da Turma",
+        photoUrl: appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER,
+        titleHtml: appState.heroTitleHtml,
+        message: appState.heroMessageText
+      });
+
+      // Parte 2: Todos os Alunos em Ordem Alfabética
+      sortStudentsAlphabetically();
+      appState.students.forEach((st, index) => {
+        slides.push({
+          type: "student",
+          badge: `2. Alunos em Ordem Alfabética (${index + 1} de ${appState.students.length})`,
+          name: st.name,
+          photoUrl: st.photoUrl || createSvgPlaceholder(st.name, "", "#0284c7", "#1e3a8a", "📷"),
+          caricatureUrl: st.caricatureUrl || createSvgPlaceholder(st.name, "", "#7c3aed", "#312e81", "🎨")
+        });
+      });
+
+      // Parte 3: Demais Fotos e Vídeos das Pastas
+      appState.extraMedia.forEach((item, index) => {
+        slides.push({
+          type: item.type,
+          badge: `3. Momentos Especiais (${index + 1} de ${appState.extraMedia.length})`,
+          caption: item.caption || "Recordação do 4º Ano",
+          dataUrl: item.dataUrl
+        });
+      });
+
+      // Slide Final: Mensagem / Cartão da Professora Wiviani
+      slides.push({
+        type: "closing",
+        badge: "4. Encerramento • Profª Wiviani",
+        imageUrl: appState.closingImageDataUrl || "",
+        title: appState.closingTitleText,
+        message: appState.closingMessageText
+      });
+
+      presentationState.slides = slides;
+    }
+
+    function getTransitionClass(index) {
+      const eff = appState.transitionEffect || "variado";
+      if (eff === "fade") return "slide-anim-fade";
+      if (eff === "slide") return "slide-anim-slide";
+      if (eff === "zoom") return "slide-anim-zoom";
+      if (eff === "reveal") return "slide-anim-reveal";
+      const list = ["slide-anim-fade", "slide-anim-slide", "slide-anim-zoom", "slide-anim-reveal"];
+      return list[index % list.length];
+    }
+
+    function renderSlide(index) {
+      if (presentationState.slides.length === 0) buildSlidesList();
+      const total = presentationState.slides.length;
+      const safeIndex = ((index % total) + total) % total;
+      presentationState.currentIndex = safeIndex;
+
+      const slide = presentationState.slides[safeIndex];
+      const stage = document.getElementById("slideStage");
+      if (!stage || !slide) return;
+      const animClass = getTransitionClass(safeIndex);
+
+      // Libera memória de vídeos anteriores antes de trocar o slide
+      const prevVideo = stage.querySelector("video");
+      if (prevVideo) {
+        try {
+          prevVideo.pause();
+          prevVideo.removeAttribute("src");
+          prevVideo.load();
+        } catch (e) {}
+      }
+
+      const stepBadge = document.getElementById("slideStepBadge");
+      const counterText = document.getElementById("slideCounterText");
+      const progressBar = document.getElementById("slideProgressBar");
+      if (stepBadge) stepBadge.textContent = slide.badge;
+      if (counterText) counterText.textContent = `${safeIndex + 1} / ${total}`;
+      if (progressBar) progressBar.style.width = `${((safeIndex + 1) / total) * 100}%`;
+
+      if (slide.type === "cover") {
+        const isEmptyTemplate = !appState.mainPhotoDataUrl && appState.students.length === 0 && appState.extraMedia.length === 0;
+        stage.innerHTML = `
+          <div class="${animClass} cover-card-box max-w-5xl w-full bg-slate-900/90 border border-amber-400/30 rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 items-center" style="margin:auto;">
+            <div class="cover-photo-box lg:col-span-7 bg-black aspect-[16/10] min-h-[220px] lg:h-full">
+              <img src="${slide.photoUrl || DEFAULT_MAIN_COVER}" onerror="this.onerror=null;this.src='${DEFAULT_MAIN_COVER}'" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" class="w-full h-full object-cover" alt="Turma do 4º Ano" />
+            </div>
+            <div class="lg:col-span-5 p-6 sm:p-8 text-left" style="padding:1.75rem;">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-blue-950 font-bold text-xs mb-3">
+                🎓 Turma do 4º Ano • 2026
+              </span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-white leading-tight">
+                ${slide.titleHtml}
+              </h2>
+              <p class="mt-4 text-blue-100 text-sm sm:text-base leading-relaxed">
+                ${slide.message}
+              </p>
+              ${isEmptyTemplate ? `
+                <div style="margin-top:1rem;padding:0.75rem;border-radius:0.75rem;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.45);color:#fde68a;font-size:0.75rem;">
+                  ⚠️ <strong>Este arquivo ainda está sem fotos:</strong> clique em <strong>✏️ Editar Homenagem</strong> no topo (senha: <code>4ano2026</code>) para carregar suas fotos ou clicar em <strong>📂 Importar HTML Anterior</strong>.
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+        scheduleNextSlide();
+      } else if (slide.type === "student") {
+        const fallbackPhoto = createSvgPlaceholder(slide.name, "Foto", "#0284c7", "#1e3a8a", "📷");
+        const fallbackCar = createSvgPlaceholder(slide.name, "Caricatura", "#7c3aed", "#312e81", "🎨");
+        stage.innerHTML = `
+          <div class="${animClass} max-w-4xl w-full flex flex-col items-center justify-center" style="margin:auto;width:100%;max-width:860px;display:flex;flex-direction:column;align-items:center;">
+            <div class="mb-4 text-center" style="margin-bottom:1rem;text-align:center;">
+              <h2 class="font-display font-bold text-2xl sm:text-4xl text-amber-300 drop-shadow" style="color:#fcd34d;font-size:1.75rem;font-weight:700;">
+                ${escapeXml(slide.name)}
+              </h2>
+            </div>
+            <div class="student-pair-grid">
+              <div class="student-photo-card aspect-[3/4] min-h-[210px] max-h-[58vh] rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl bg-slate-900">
+                <img src="${slide.photoUrl || fallbackPhoto}" onerror="this.onerror=null;this.src='${fallbackPhoto}'" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" class="w-full h-full object-cover" alt="${escapeXml(slide.name)}" />
+              </div>
+              <div class="student-photo-card aspect-[3/4] min-h-[210px] max-h-[58vh] rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-2xl bg-slate-900">
+                <img src="${slide.caricatureUrl || fallbackCar}" onerror="this.onerror=null;this.src='${fallbackCar}'" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;" class="w-full h-full object-cover" alt="${escapeXml(slide.name)}" />
+              </div>
+            </div>
+          </div>
+        `;
+        scheduleNextSlide();
+      } else if (slide.type === "video") {
+        clearTimeout(presentationState.timerId);
+        MusicEngine.pauseAll();
+        stage.innerHTML = `
+          <div class="${animClass} my-auto max-w-4xl w-full flex flex-col items-center">
+            <div class="w-full aspect-video rounded-3xl overflow-hidden border-2 border-amber-400/40 shadow-2xl bg-black">
+              <video id="activeSlideVideo" src="${slide.dataUrl}" class="w-full h-full object-contain" autoplay playsinline controls></video>
+            </div>
+            <p class="mt-3 font-display font-bold text-base sm:text-xl text-amber-300 text-center">
+              ${slide.caption}
+            </p>
+          </div>
+        `;
+        const vid = document.getElementById("activeSlideVideo");
+        if (vid) {
+          vid.onended = () => {
+            if (!presentationState.musicMuted) MusicEngine.start();
+            nextSlide();
+          };
+          vid.play().catch(() => {
+            scheduleNextSlide();
+          });
+        }
+      } else if (slide.type === "drive-video") {
+        stage.innerHTML = `
+          <div class="${animClass} my-auto max-w-4xl w-full flex flex-col items-center">
+            <div class="w-full aspect-video rounded-3xl overflow-hidden border-2 border-amber-400/40 shadow-2xl bg-black">
+              <iframe src="${slide.dataUrl}" class="w-full h-full border-0" allow="autoplay; fullscreen"></iframe>
+            </div>
+            <p class="mt-3 font-display font-bold text-base sm:text-xl text-amber-300 text-center">
+              ${slide.caption}
+            </p>
+          </div>
+        `;
+        scheduleNextSlide();
+      } else if (slide.type === "image") {
+        stage.innerHTML = `
+          <div class="${animClass} my-auto max-w-4xl w-full flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center;width:100%;">
+            <div class="max-h-[65vh] rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl bg-slate-900">
+              <img src="${slide.dataUrl}" decoding="async" style="max-height:65vh;width:auto;max-width:100%;object-fit:contain;display:block;" class="event-media-img max-h-[65vh] w-auto object-contain" alt="${escapeXml(slide.caption)}" />
+            </div>
+            <p class="mt-3 font-display font-bold text-base sm:text-xl text-amber-300 text-center" style="color:#fcd34d;margin-top:0.75rem;font-weight:700;">
+              ${escapeXml(slide.caption)}
+            </p>
+          </div>
+        `;
+        scheduleNextSlide();
+      } else if (slide.type === "closing") {
+        if (slide.imageUrl) {
+          stage.innerHTML = `
+            <div class="${animClass} my-auto max-w-4xl w-full flex flex-col items-center justify-center">
+              <div class="rounded-3xl overflow-hidden border-4 border-amber-300/60 shadow-2xl bg-white p-1.5">
+                <img src="${slide.imageUrl}" class="max-h-[76vh] w-auto object-contain rounded-2xl mx-auto" alt="${slide.title}" />
+              </div>
+            </div>
+          `;
+        } else {
+          const rawLines = (slide.message || "").split("\n");
+          const lastLine = rawLines.length > 1 ? rawLines[rawLines.length - 1] : "";
+          const isSignature = lastLine.toUpperCase().includes("WIVIANI") || lastLine.includes("2026");
+          const bodyText = isSignature ? rawLines.slice(0, -1).join("\n").trim() : slide.message;
+          const signatureText = isSignature ? lastLine.trim() : "PROFª WIVIANI SIMONACI DE LIMA. 09-12-2026";
+
+          stage.innerHTML = `
+            <div class="${animClass} my-auto relative max-w-[620px] w-full max-h-[82vh] overflow-y-auto bg-white text-slate-900 rounded-2xl shadow-2xl border-2 border-amber-200 px-8 sm:px-14 py-9 sm:py-11 select-none" style="font-family: Georgia, 'Times New Roman', serif;">
+              
+              <!-- Topo: Flor Esquerda + Ramo Horizontal + Flor Direita -->
+              <svg class="pointer-events-none absolute top-1.5 left-1.5 w-16 h-16 sm:w-20 sm:h-20 z-10" viewBox="0 0 100 100">
+                <g transform="translate(50,50)">
+                  <g fill="#f97316" stroke="#7c2d12" stroke-width="1.5">
+                    <circle cx="0" cy="-32" r="11"/><circle cx="22" cy="-22" r="11"/><circle cx="32" cy="0" r="11"/><circle cx="22" cy="22" r="11"/>
+                    <circle cx="0" cy="32" r="11"/><circle cx="-22" cy="22" r="11"/><circle cx="-32" cy="0" r="11"/><circle cx="-22" cy="-22" r="11"/>
+                  </g>
+                  <circle r="24" fill="#facc15" stroke="#7c2d12" stroke-width="1.5"/>
+                  <circle r="15" fill="#ef4444" stroke="#7c2d12" stroke-width="1.5"/>
+                  <circle r="8" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
+                </g>
+              </svg>
+
+              <svg class="pointer-events-none absolute top-5 left-16 right-16 w-[calc(100%-8rem)] h-8" viewBox="0 0 400 32" preserveAspectRatio="none">
+                <line x1="0" y1="16" x2="400" y2="16" stroke="#3f6212" stroke-width="2.5"/>
+                <g fill="#65a30d" stroke="#365314" stroke-width="1">
+                  <ellipse cx="25" cy="9" rx="7" ry="4" transform="rotate(-25 25 9)"/><ellipse cx="32" cy="23" rx="7" ry="4" transform="rotate(25 32 23)"/>
+                  <ellipse cx="65" cy="9" rx="7" ry="4" transform="rotate(-25 65 9)"/><ellipse cx="72" cy="23" rx="7" ry="4" transform="rotate(25 72 23)"/>
+                  <ellipse cx="105" cy="9" rx="7" ry="4" transform="rotate(-25 105 9)"/><ellipse cx="112" cy="23" rx="7" ry="4" transform="rotate(25 112 23)"/>
+                  <ellipse cx="145" cy="9" rx="7" ry="4" transform="rotate(-25 145 9)"/><ellipse cx="152" cy="23" rx="7" ry="4" transform="rotate(25 152 23)"/>
+                  <ellipse cx="185" cy="9" rx="7" ry="4" transform="rotate(-25 185 9)"/><ellipse cx="192" cy="23" rx="7" ry="4" transform="rotate(25 192 23)"/>
+                  <ellipse cx="225" cy="9" rx="7" ry="4" transform="rotate(-25 225 9)"/><ellipse cx="232" cy="23" rx="7" ry="4" transform="rotate(25 232 23)"/>
+                  <ellipse cx="265" cy="9" rx="7" ry="4" transform="rotate(-25 265 9)"/><ellipse cx="272" cy="23" rx="7" ry="4" transform="rotate(25 272 23)"/>
+                  <ellipse cx="305" cy="9" rx="7" ry="4" transform="rotate(-25 305 9)"/><ellipse cx="312" cy="23" rx="7" ry="4" transform="rotate(25 312 23)"/>
+                  <ellipse cx="345" cy="9" rx="7" ry="4" transform="rotate(-25 345 9)"/><ellipse cx="352" cy="23" rx="7" ry="4" transform="rotate(25 352 23)"/>
+                  <ellipse cx="380" cy="9" rx="7" ry="4" transform="rotate(-25 380 9)"/><ellipse cx="386" cy="23" rx="7" ry="4" transform="rotate(25 386 23)"/>
+                </g>
+              </svg>
+
+              <svg class="pointer-events-none absolute top-1.5 right-1.5 w-16 h-16 sm:w-20 sm:h-20 z-10" viewBox="0 0 100 100">
+                <g transform="translate(50,50)">
+                  <g fill="#f97316" stroke="#7c2d12" stroke-width="1.5">
+                    <circle cx="0" cy="-32" r="11"/><circle cx="22" cy="-22" r="11"/><circle cx="32" cy="0" r="11"/><circle cx="22" cy="22" r="11"/>
+                    <circle cx="0" cy="32" r="11"/><circle cx="-22" cy="22" r="11"/><circle cx="-32" cy="0" r="11"/><circle cx="-22" cy="-22" r="11"/>
+                  </g>
+                  <circle r="24" fill="#facc15" stroke="#7c2d12" stroke-width="1.5"/>
+                  <circle r="15" fill="#ef4444" stroke="#7c2d12" stroke-width="1.5"/>
+                  <circle r="8" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
+                </g>
+              </svg>
+
+              <!-- Ramo Lateral Esquerdo -->
+              <svg class="pointer-events-none absolute top-16 bottom-2 left-1.5 w-12 sm:w-14 h-[calc(100%-4.5rem)]" viewBox="0 0 60 500" preserveAspectRatio="none">
+                <line x1="30" y1="0" x2="30" y2="445" stroke="#3f6212" stroke-width="3"/>
+                <g fill="#65a30d" stroke="#365314" stroke-width="1">
+                  <ellipse cx="20" cy="40" rx="9" ry="4.5" transform="rotate(-28 20 40)"/>
+                  <ellipse cx="40" cy="70" rx="9" ry="4.5" transform="rotate(28 40 70)"/>
+                  <ellipse cx="20" cy="110" rx="9" ry="4.5" transform="rotate(-28 20 110)"/>
+                  <ellipse cx="40" cy="150" rx="9" ry="4.5" transform="rotate(28 40 150)"/>
+                  <ellipse cx="20" cy="195" rx="9" ry="4.5" transform="rotate(-28 20 195)"/>
+                  <ellipse cx="40" cy="235" rx="9" ry="4.5" transform="rotate(28 40 235)"/>
+                  <ellipse cx="20" cy="280" rx="9" ry="4.5" transform="rotate(-28 20 280)"/>
+                  <ellipse cx="40" cy="320" rx="9" ry="4.5" transform="rotate(28 40 320)"/>
+                  <ellipse cx="20" cy="365" rx="9" ry="4.5" transform="rotate(-28 20 365)"/>
+                  <ellipse cx="40" cy="405" rx="9" ry="4.5" transform="rotate(28 40 405)"/>
+                </g>
+                <path d="M40 30 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M18 75 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M18 155 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M18 205 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M40 250 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M18 295 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M40 335 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M18 380 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <rect x="8" y="442" width="44" height="10" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="1.5"/>
+                <polygon points="12,452 48,452 43,496 17,496" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+              </svg>
+
+              <!-- Ramo Lateral Direito -->
+              <svg class="pointer-events-none absolute top-16 bottom-2 right-1.5 w-12 sm:w-14 h-[calc(100%-4.5rem)]" viewBox="0 0 60 500" preserveAspectRatio="none">
+                <line x1="30" y1="0" x2="30" y2="445" stroke="#3f6212" stroke-width="3"/>
+                <g fill="#65a30d" stroke="#365314" stroke-width="1">
+                  <ellipse cx="40" cy="40" rx="9" ry="4.5" transform="rotate(28 40 40)"/>
+                  <ellipse cx="20" cy="70" rx="9" ry="4.5" transform="rotate(-28 20 70)"/>
+                  <ellipse cx="40" cy="110" rx="9" ry="4.5" transform="rotate(28 40 110)"/>
+                  <ellipse cx="20" cy="150" rx="9" ry="4.5" transform="rotate(-28 20 150)"/>
+                  <ellipse cx="40" cy="195" rx="9" ry="4.5" transform="rotate(28 40 195)"/>
+                  <ellipse cx="20" cy="235" rx="9" ry="4.5" transform="rotate(-28 20 235)"/>
+                  <ellipse cx="40" cy="280" rx="9" ry="4.5" transform="rotate(28 40 280)"/>
+                  <ellipse cx="20" cy="320" rx="9" ry="4.5" transform="rotate(-28 20 320)"/>
+                  <ellipse cx="40" cy="365" rx="9" ry="4.5" transform="rotate(28 40 365)"/>
+                  <ellipse cx="20" cy="405" rx="9" ry="4.5" transform="rotate(-28 20 405)"/>
+                </g>
+                <path d="M20 30 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M42 75 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M42 155 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M42 205 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M20 250 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M42 295 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <path d="M20 335 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
+                <path d="M42 380 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+                <rect x="8" y="442" width="44" height="10" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="1.5"/>
+                <polygon points="12,452 48,452 43,496 17,496" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+              </svg>
+
+              <!-- Fadinhas Decorativas na Base -->
+              <svg class="pointer-events-none hidden sm:block absolute bottom-3 left-11 w-16 h-20 z-10" viewBox="0 0 80 100">
+                <ellipse cx="26" cy="45" rx="14" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2" transform="rotate(-20 26 45)"/>
+                <ellipse cx="52" cy="45" rx="14" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2" transform="rotate(20 52 45)"/>
+                <circle cx="39" cy="26" r="12" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.2"/>
+                <path d="M27 24 Q39 10 51 24" fill="#78350f"/>
+                <circle cx="35" cy="26" r="1.5" fill="#1e293b"/><circle cx="43" cy="26" r="1.5" fill="#1e293b"/>
+                <path d="M36 31 Q39 34 42 31" fill="none" stroke="#be123c" stroke-width="1.2"/>
+                <polygon points="31,38 47,38 53,68 25,68" fill="#9333ea" stroke="#581c87" stroke-width="1.2"/>
+                <polygon points="31,62 47,62 50,68 28,68" fill="#facc15"/>
+                <line x1="52" y1="48" x2="66" y2="28" stroke="#78350f" stroke-width="2"/>
+                <polygon points="66,20 68,26 74,26 69,30 71,36 66,32 61,36 63,30 58,26 64,26" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+              </svg>
+
+              <svg class="pointer-events-none hidden sm:block absolute bottom-3 right-11 w-16 h-20 z-10" viewBox="0 0 80 100">
+                <ellipse cx="28" cy="45" rx="14" ry="9" fill="#fbcfe8" stroke="#db2777" stroke-width="1.2" transform="rotate(-20 28 45)"/>
+                <ellipse cx="54" cy="45" rx="14" ry="9" fill="#fbcfe8" stroke="#db2777" stroke-width="1.2" transform="rotate(20 54 45)"/>
+                <circle cx="41" cy="26" r="12" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.2"/>
+                <path d="M29 24 Q41 10 53 24" fill="#92400e"/>
+                <circle cx="37" cy="26" r="1.5" fill="#1e293b"/><circle cx="45" cy="26" r="1.5" fill="#1e293b"/>
+                <path d="M38 31 Q41 34 44 31" fill="none" stroke="#be123c" stroke-width="1.2"/>
+                <polygon points="33,38 49,38 55,68 27,68" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                <polygon points="33,58 49,58 53,68 29,68" fill="#facc15"/>
+              </svg>
+
+              <!-- Ramo Inferior Horizontal -->
+              <svg class="pointer-events-none absolute bottom-2 left-16 right-16 w-[calc(100%-8rem)] h-6" viewBox="0 0 400 24" preserveAspectRatio="none">
+                <line x1="0" y1="12" x2="400" y2="12" stroke="#3f6212" stroke-width="2.5"/>
+                <g fill="#65a30d" stroke="#365314" stroke-width="1">
+                  <ellipse cx="35" cy="6" rx="7" ry="3.5" transform="rotate(-22 35 6)"/><ellipse cx="42" cy="18" rx="7" ry="3.5" transform="rotate(22 42 18)"/>
+                  <ellipse cx="85" cy="6" rx="7" ry="3.5" transform="rotate(-22 85 6)"/><ellipse cx="92" cy="18" rx="7" ry="3.5" transform="rotate(22 92 18)"/>
+                  <ellipse cx="135" cy="6" rx="7" ry="3.5" transform="rotate(-22 135 6)"/><ellipse cx="142" cy="18" rx="7" ry="3.5" transform="rotate(22 142 18)"/>
+                  <ellipse cx="185" cy="6" rx="7" ry="3.5" transform="rotate(-22 185 6)"/><ellipse cx="192" cy="18" rx="7" ry="3.5" transform="rotate(22 192 18)"/>
+                  <ellipse cx="235" cy="6" rx="7" ry="3.5" transform="rotate(-22 235 6)"/><ellipse cx="242" cy="18" rx="7" ry="3.5" transform="rotate(22 242 18)"/>
+                  <ellipse cx="285" cy="6" rx="7" ry="3.5" transform="rotate(-22 285 6)"/><ellipse cx="292" cy="18" rx="7" ry="3.5" transform="rotate(22 292 18)"/>
+                  <ellipse cx="335" cy="6" rx="7" ry="3.5" transform="rotate(-22 335 6)"/><ellipse cx="342" cy="18" rx="7" ry="3.5" transform="rotate(22 342 18)"/>
+                </g>
+              </svg>
+
+              <!-- Conteúdo Central do Poema -->
+              <div class="relative z-10 text-center px-2 sm:px-4 pt-3 pb-4">
+                <h2 class="italic font-bold text-lg sm:text-2xl text-slate-950 tracking-tight mb-5">
+                  ${slide.title}
+                </h2>
+                <div class="italic text-slate-900 text-sm sm:text-[17px] leading-[1.62] whitespace-pre-line">
+                  ${bodyText}
+                </div>
+                <p class="mt-6 not-italic font-sans font-semibold text-[11px] sm:text-xs tracking-wide text-slate-900 uppercase">
+                  ${signatureText}
+                </p>
+              </div>
+            </div>
+          `;
+        }
+        scheduleNextSlide();
+      }
+    }
+
+    function scheduleNextSlide() {
+      clearTimeout(presentationState.timerId);
+      if (!presentationState.isPlaying) return;
+      presentationState.timerId = setTimeout(() => {
+        nextSlide();
+      }, presentationState.speedMs);
+    }
+
+    function nextSlide() {
+      if (!presentationState.musicMuted) MusicEngine.start();
+      renderSlide(presentationState.currentIndex + 1);
+    }
+
+    function prevSlide() {
+      if (!presentationState.musicMuted) MusicEngine.start();
+      renderSlide(presentationState.currentIndex - 1);
+    }
+
+    function toggleAutoPlay() {
+      presentationState.isPlaying = !presentationState.isPlaying;
+      const btn = document.getElementById("btnPlayPause");
+      if (presentationState.isPlaying) {
+        btn.textContent = "⏸ Pausar";
+        scheduleNextSlide();
+      } else {
+        btn.textContent = "▶ Continuar";
+        clearTimeout(presentationState.timerId);
+      }
+    }
+
+    function updateSlideSpeed(ms) {
+      presentationState.speedMs = parseInt(ms, 10) || 6000;
+      if (presentationState.isPlaying) scheduleNextSlide();
+    }
+
+    // =========================================================================
+    // CONTROLE DE ACESSO POR SENHA & MODAIS
+    // =========================================================================
+    function openEditAuthModal() {
+      document.getElementById("editPasswordInput").value = "";
+      document.getElementById("authErrorMsg").classList.add("hidden");
+      document.getElementById("authModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("editPasswordInput").focus(), 100);
+    }
+
+    function closeEditAuthModal() {
+      document.getElementById("authModal").classList.add("hidden");
+    }
+
+    function verifyEditPassword() {
+      const typed = document.getElementById("editPasswordInput").value.trim();
+      const expected = appState.editPassword || DEFAULT_PASSWORD;
+      if (typed === expected) {
+        closeEditAuthModal();
+        clearTimeout(presentationState.timerId);
+        MusicEngine.pauseAll();
+        document.getElementById("presentationModal").classList.add("hidden");
+        document.getElementById("editModeWrapper").classList.remove("hidden");
+        document.body.classList.remove("overflow-hidden");
+        renderAll();
+      } else {
+        document.getElementById("authErrorMsg").classList.remove("hidden");
+      }
+    }
+
+    async function saveAndStartPresentation() {
+      appState.heroTitleHtml = document.getElementById("heroTitle").innerHTML;
+      appState.heroMessageText = document.getElementById("heroMessage").textContent.trim();
+      appState.closingTitleText = document.getElementById("closingTitleInput").textContent.trim();
+      appState.closingMessageText = document.getElementById("closingMessageInput").innerText.trim();
+      await saveStateToDB();
+      await syncMetaToCloud();
+
+      document.getElementById("editModeWrapper").classList.add("hidden");
+      document.getElementById("presentationModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+
+      buildSlidesList();
+      presentationState.isPlaying = true;
+      document.getElementById("btnPlayPause").textContent = "⏸ Pausar";
+      renderSlide(0);
+      MusicEngine.start();
+    }
+
+    function openPasswordChangeModal() {
+      document.getElementById("newPasswordInput").value = "";
+      document.getElementById("changePassFeedback").classList.add("hidden");
+      document.getElementById("changePasswordModal").classList.remove("hidden");
+    }
+
+    function closePasswordChangeModal() {
+      document.getElementById("changePasswordModal").classList.add("hidden");
+    }
+
+    async function saveNewPassword() {
+      const val = document.getElementById("newPasswordInput").value.trim();
+      const fb = document.getElementById("changePassFeedback");
+      if (val.length < 4) {
+        fb.textContent = "A senha deve ter pelo menos 4 caracteres.";
+        fb.className = "text-xs font-semibold text-rose-600";
+        fb.classList.remove("hidden");
+        return;
+      }
+      appState.editPassword = val;
+      await saveStateToDB();
+      await syncMetaToCloud();
+      fb.textContent = "Senha alterada com sucesso!";
+      fb.className = "text-xs font-semibold text-emerald-600";
+      fb.classList.remove("hidden");
+      setTimeout(closePasswordChangeModal, 1000);
+    }
+
+    function openRosterModal() {
+      document.getElementById("rosterModal").classList.remove("hidden");
+    }
+
+    function closeRosterModal() {
+      document.getElementById("rosterModal").classList.add("hidden");
+    }
+
+    async function applyRosterNames() {
+      const raw = document.getElementById("rosterTextarea").value;
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        closeRosterModal();
+        return;
+      }
+      const matchedIds = new Set();
+      for (const name of lines) {
+        const key = normalizeKey(name);
+        const idx = findMatchingStudentIndex(key, (s) => !matchedIds.has(s.id));
+        if (idx !== -1) {
+          matchedIds.add(appState.students[idx].id);
+          appState.students[idx].name = name;
+          await syncSingleStudentToCloud(appState.students[idx]);
+        } else {
+          const newSt = {
+            id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: name,
+            photoUrl: "",
+            caricatureUrl: ""
+          };
+          matchedIds.add(newSt.id);
+          appState.students.push(newSt);
+          await syncSingleStudentToCloud(newSt);
+        }
+      }
+      sortStudentsAlphabetically();
+      await saveStateToDB();
+      renderAll();
+      closeRosterModal();
+      showToast(`${lines.length} nomes aplicados em ordem alfabética!`);
+    }
+
+    function openDriveExtraMediaModal() {
+      document.getElementById("driveExtraUrlInput").value = "";
+      document.getElementById("driveExtraCaptionInput").value = "";
+      document.getElementById("driveExtraModal").classList.remove("hidden");
+    }
+
+    function closeDriveExtraMediaModal() {
+      document.getElementById("driveExtraModal").classList.add("hidden");
+    }
+
+    function convertDriveShareUrl(url, type) {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (!match) return url;
+      const id = match[1];
+      if (type === "drive-video") {
+        return `https://drive.google.com/file/d/${id}/preview`;
+      }
+      return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
+    }
+
+    async function saveDriveExtraMedia() {
+      const type = document.getElementById("driveExtraTypeSelect").value;
+      const rawUrl = document.getElementById("driveExtraUrlInput").value.trim();
+      const caption = document.getElementById("driveExtraCaptionInput").value.trim() || "Recordação do 4º Ano";
+      if (!rawUrl) return;
+      const newItem = {
+        id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        type: type,
+        caption: caption,
+        dataUrl: convertDriveShareUrl(rawUrl, type)
+      };
+      appState.extraMedia.push(newItem);
+      await saveStateToDB();
+      await syncSingleExtraToCloud(newItem);
+      renderAll();
+      closeDriveExtraMediaModal();
+      showToast("Mídia do Google Drive adicionada!");
+    }
+
+    // =========================================================================
+    // MODAL DE CONFIGURAÇÃO DO BANCO DE DADOS FIREBASE PRÓPRIO
+    // =========================================================================
+    function openFirebaseConfigModal() {
+      const input = document.getElementById("customFirebaseConfigInput");
+      const feedback = document.getElementById("firebaseConfigFeedback");
+      input.value = appState.customFirebaseConfig || "";
+      feedback.classList.add("hidden");
+      document.getElementById("firebaseConfigModal").classList.remove("hidden");
+    }
+
+    function closeFirebaseConfigModal() {
+      document.getElementById("firebaseConfigModal").classList.add("hidden");
+    }
+
+    async function saveCustomFirebaseConfig() {
+      const raw = document.getElementById("customFirebaseConfigInput").value.trim();
+      const feedback = document.getElementById("firebaseConfigFeedback");
+      if (!raw) {
+        feedback.textContent = "Cole o JSON de configuração do Firebase antes de salvar.";
+        feedback.className = "text-xs font-semibold mt-1.5 text-rose-600";
+        feedback.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("Formato inválido");
+        const normalizedJson = jsonMatch[0].replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const parsed = JSON.parse(normalizedJson);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error("Campos apiKey e projectId são obrigatórios");
+        }
+
+        appState.customFirebaseConfig = JSON.stringify(parsed, null, 2);
+        await saveStateToDB();
+
+        if (window.CloudBridge) {
+          const ok = await window.CloudBridge.init();
+          if (ok) {
+            await forceSyncAllToCloud();
+            feedback.textContent = "Conectado e sincronizado com sucesso!";
+            feedback.className = "text-xs font-semibold mt-1.5 text-emerald-600";
+            feedback.classList.remove("hidden");
+            setTimeout(closeFirebaseConfigModal, 1500);
+            return;
+          }
+        }
+        throw new Error("Não foi possível autenticar no Firebase. Verifique se o Login Anônimo está ativado.");
+      } catch (err) {
+        feedback.textContent = "Erro: " + (err.message || "JSON inválido.");
+        feedback.className = "text-xs font-semibold mt-1.5 text-rose-600";
+        feedback.classList.remove("hidden");
+      }
+    }
+
+    async function clearCustomFirebaseConfig() {
+      appState.customFirebaseConfig = "";
+      await saveStateToDB();
+      if (window.CloudBridge) {
+        window.CloudBridge.enabled = false;
+        window.CloudBridge.updateBadge("💾 Modo Local (Use Baixar Compacto)", false);
+      }
+      closeFirebaseConfigModal();
+      showToast("Configuração de banco de dados removida.");
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO AUTOCONTIDA (GERA ARQUIVO ÚNICO COM FOTOS E ESTILOS EMBUTIDOS)
+    // =========================================================================
+    function recompressDataUrl(dataUrl, maxWidth, quality) {
+      return new Promise((resolve) => {
+        if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) {
+          resolve(dataUrl || "");
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvasToWebPDataUrl(canvas, quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function buildCompactStateCopy() {
+      const copy = JSON.parse(JSON.stringify(appState));
+      if (copy.customAudioDataUrl && copy.customAudioDataUrl.length > 60000) {
+        copy.customAudioDataUrl = "";
+        if (copy.selectedMusic === "custom") copy.selectedMusic = "lembrancas";
+      }
+
+      // Remove vídeos embutidos pesados (use links do Google Drive para vídeos)
+      copy.extraMedia = copy.extraMedia.filter(
+        (item) => item.type !== "video" || (item.dataUrl && item.dataUrl.length < 80000)
+      );
+
+      // Calcula orçamento de bytes para garantir que o HTML final fique abaixo de ~850 KB (seguro para Google Sites)
+      const totalImages =
+        (copy.mainPhotoDataUrl ? 1 : 0) +
+        (copy.closingImageDataUrl ? 1 : 0) +
+        copy.students.reduce((acc, s) => acc + (s.photoUrl ? 1 : 0) + (s.caricatureUrl ? 1 : 0), 0) +
+        copy.extraMedia.filter((e) => e.type === "image" && e.dataUrl).length;
+
+      const safeCount = Math.max(totalImages, 1);
+      // Define resolução e qualidade adaptativas conforme o total de imagens
+      let studentWidth = 170;
+      let studentQuality = 0.45;
+      let eventWidth = 260;
+      let eventQuality = 0.45;
+
+      if (safeCount > 80) {
+        studentWidth = 110;
+        studentQuality = 0.34;
+        eventWidth = 160;
+        eventQuality = 0.34;
+      } else if (safeCount > 50) {
+        studentWidth = 130;
+        studentQuality = 0.38;
+        eventWidth = 200;
+        eventQuality = 0.38;
+      } else if (safeCount > 30) {
+        studentWidth = 150;
+        studentQuality = 0.42;
+        eventWidth = 230;
+        eventQuality = 0.42;
+      }
+
+      copy.mainPhotoDataUrl = await recompressDataUrl(copy.mainPhotoDataUrl, 360, 0.48);
+      copy.closingImageDataUrl = await recompressDataUrl(copy.closingImageDataUrl, 400, 0.50);
+
+      for (const st of copy.students) {
+        st.photoUrl = await recompressDataUrl(st.photoUrl, studentWidth, studentQuality);
+        st.caricatureUrl = await recompressDataUrl(st.caricatureUrl, studentWidth, studentQuality);
+      }
+
+      for (const ex of copy.extraMedia) {
+        if (ex.type === "image") {
+          ex.dataUrl = await recompressDataUrl(ex.dataUrl, eventWidth, eventQuality);
+        }
+      }
+      return copy;
+    }
+
+    async function buildExportableHtmlString(compactMode = false) {
+      appState.heroTitleHtml = document.getElementById("heroTitle").innerHTML;
+      appState.heroMessageText = document.getElementById("heroMessage").textContent.trim();
+      appState.closingTitleText = document.getElementById("closingTitleInput").textContent.trim();
+      appState.closingMessageText = document.getElementById("closingMessageInput").innerText.trim();
+      await saveStateToDB();
+
+      const payloadToEmbed = compactMode ? await buildCompactStateCopy() : appState;
+
+      // Clona apenas a estrutura leve sem imagens carregadas no DOM
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("base").forEach((el) => el.remove());
+      clone.querySelectorAll("script").forEach((el) => {
+        const txt = el.textContent || "";
+        const src = el.getAttribute("src") || "";
+        if (
+          txt.includes("__atariInitRender") ||
+          el.getAttribute("type") === "module" ||
+          (src && !src.includes("tailwindcss.com"))
+        ) {
+          el.remove();
+        }
+      });
+
+      const stage = clone.querySelector("#slideStage");
+      if (stage) stage.innerHTML = "";
+      const stGrid = clone.querySelector("#studentsGrid");
+      if (stGrid) stGrid.innerHTML = "";
+      const exGrid = clone.querySelector("#extraMediaGrid");
+      if (exGrid) exGrid.innerHTML = "";
+      const mainImgClone = clone.querySelector("#mainClassPhoto");
+      if (mainImgClone) mainImgClone.removeAttribute("src");
+      const closingImgClone = clone.querySelector("#closingImagePreview");
+      if (closingImgClone) closingImgClone.removeAttribute("src");
+      const toastClone = clone.querySelector("#toastNotification");
+      if (toastClone) toastClone.classList.add("hidden");
+
+      const syncBadge = clone.querySelector("#cloudSyncBadge");
+      if (syncBadge) syncBadge.textContent = "✅ Homenagem Pronta";
+
+      clone.querySelector("#editModeWrapper").classList.add("hidden");
+      clone.querySelector("#presentationModal").classList.remove("hidden");
+      clone.querySelector("body").classList.add("overflow-hidden");
+
+      // Monta o HTML usando Array de pedaços sem que a string de busca colida consigo mesma
+      const marker = "window.__EMBEDDED_" + "HOMENAGEM_DATA__ = null;";
+      const templateHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const parts = templateHtml.split(marker);
+      if (parts.length !== 2) {
+        return templateHtml;
+      }
+
+      const safeJsonPayload = JSON.stringify(payloadToEmbed)
+        .replace(new RegExp("</scr" + "ipt>", "gi"), "<\\/scr" + "ipt>")
+        .replace(/<!--/g, "<\\!--")
+        .replace(/-->/g, "--\\>");
+
+      return [
+        parts[0],
+        "window.__EMBEDDED_HOMENAGEM_DATA__ = ",
+        safeJsonPayload,
+        ";",
+        parts[1]
+      ].join("");
+    }
+
+    async function exportSelfContainedHtml(compactMode = false) {
+      showToast(
+        compactMode
+          ? "Gerando arquivo compacto em WebP para Google Sites..."
+          : "Gerando arquivo HTML completo com suas fotos...",
+        "⏳"
+      );
+      await new Promise((r) => setTimeout(r, 80));
+
+      try {
+        const finalHtml = await buildExportableHtmlString(compactMode);
+        const sizeKb = Math.round(finalHtml.length / 1024);
+        const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = compactMode
+          ? "homenagem_4_ano_google_sites.html"
+          : "homenagem_4_ano_2026.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        showToast(
+          `Arquivo baixado (${sizeKb} KB)! Abra direto no navegador ou no VS Code.`,
+          "✅"
+        );
+      } catch (err) {
+        console.error("Erro ao exportar HTML:", err);
+        showToast("Não foi possível gerar o arquivo. Tente novamente.", "⚠️");
+      }
+    }
+
+    async function copyFullHtmlForVSCode() {
+      const hasAnyImage =
+        !!appState.mainPhotoDataUrl ||
+        !!appState.closingImageDataUrl ||
+        appState.students.some((s) => !!s.photoUrl || !!s.caricatureUrl) ||
+        appState.extraMedia.length > 0;
+
+      if (!hasAnyImage) {
+        showToast("Carregue as fotos nos botões 1 a 4 antes de copiar para o VS Code!", "⚠️");
+        return;
+      }
+
+      showToast("Preparando código otimizado para o VS Code...", "📋");
+      await new Promise((r) => setTimeout(r, 60));
+
+      try {
+        let finalHtml = await buildExportableHtmlString(false);
+        let sizeKb = Math.round(finalHtml.length / 1024);
+
+        // Se ultrapassar 2.4 MB, comprime automaticamente em WebP para caber na área de transferência
+        if (sizeKb > 2400) {
+          finalHtml = await buildExportableHtmlString(true);
+          sizeKb = Math.round(finalHtml.length / 1024);
+        }
+
+        if (sizeKb > 3500) {
+          showToast(`Arquivo grande (${sizeKb} KB). Baixando o arquivo .html pronto para abrir no VS Code...`, "💾");
+          await exportSelfContainedHtml(false);
+          return;
+        }
+
+        const tempArea = document.createElement("textarea");
+        tempArea.value = finalHtml;
+        tempArea.style.position = "fixed";
+        tempArea.style.left = "-9999px";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        if (ok) {
+          showToast(`Código copiado (${sizeKb} KB)! Agora cole (Ctrl+V) no VS Code.`, "✅");
+        } else {
+          await exportSelfContainedHtml(false);
+        }
+      } catch (err) {
+        await exportSelfContainedHtml(false);
+      }
+    }
+
+    async function importPreviousHtmlBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showToast("Lendo fotos e alunos do arquivo HTML anterior...", "📂");
+      try {
+        const text = await file.text();
+        const marker = "window.__EMBEDDED_HOMENAGEM_DATA__ = ";
+        const startIdx = text.indexOf(marker);
+        if (startIdx === -1) {
+          showToast("Esse arquivo HTML não possui fotos salvas.", "⚠️");
+          return;
+        }
+        const jsonStart = text.indexOf("{", startIdx + marker.length);
+        if (jsonStart === -1) {
+          showToast("Esse arquivo HTML não possui fotos salvas.", "⚠️");
+          return;
+        }
+        // Percorre exatamente o objeto JSON balanceando chaves e respeitando aspas
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        let jsonEnd = -1;
+        for (let i = jsonStart; i < text.length; i++) {
+          const ch = text[i];
+          if (inString) {
+            if (escaped) {
+              escaped = false;
+            } else if (ch === "\\") {
+              escaped = true;
+            } else if (ch === '"') {
+              inString = false;
+            }
+          } else {
+            if (ch === '"') {
+              inString = true;
+            } else if (ch === "{") {
+              depth++;
+            } else if (ch === "}") {
+              depth--;
+              if (depth === 0) {
+                jsonEnd = i + 1;
+                break;
+              }
+            }
+          }
+        }
+        if (jsonEnd <= jsonStart) {
+          throw new Error("JSON incompleto no arquivo HTML");
+        }
+        let rawJson = text.slice(jsonStart, jsonEnd);
+        // Remove vídeos pesados embutidos antes do JSON.parse para não travar a memória do navegador
+        rawJson = rawJson.replace(/"dataUrl"\s*:\s*"data:video\/[^"]+"/g, '"dataUrl":""');
+        const parsed = JSON.parse(rawJson);
+        if (parsed && typeof parsed === "object") {
+          let removedHeavyVideos = 0;
+          if (Array.isArray(parsed.extraMedia)) {
+            parsed.extraMedia = parsed.extraMedia.filter((item) => {
+              if (item.type === "video" && !item.dataUrl) {
+                removedHeavyVideos++;
+                return false;
+              }
+              return true;
+            });
+          }
+          Object.assign(appState, parsed);
+          await saveStateToDB();
+          renderAll();
+          if (window.CloudBridge && window.CloudBridge.enabled) {
+            await forceSyncAllToCloud();
+          }
+          if (removedHeavyVideos > 0) {
+            showToast(`Recuperado! ${removedHeavyVideos} vídeo(s) gigante(s) removidos e dados enviados para a nuvem!`, "✅");
+          } else {
+            showToast(`Recuperado (${appState.students.length} alunos e ${appState.extraMedia.length} lembranças) e salvo!`, "✅");
+          }
+          // Salva e baixa automaticamente o arquivo HTML já com todas as fotos embutidas
+          await new Promise((r) => setTimeout(r, 400));
+          await exportSelfContainedHtml(false);
+        }
+      } catch (err) {
+        console.error("Erro ao importar HTML anterior:", err);
+        showToast("Não foi possível ler os dados desse arquivo HTML.", "⚠️");
+      }
+      event.target.value = "";
+    }
+
+    // =========================================================================
+    // NOTIFICAÇÕES & INICIALIZAÇÃO AUTOMÁTICA DA APRESENTAÇÃO
+    // =========================================================================
+    let toastTimeoutId = null;
+    function showToast(message, icon = "✅") {
+      const toast = document.getElementById("toastNotification");
+      const iconEl = document.getElementById("toastIcon");
+      const msgEl = document.getElementById("toastMessage");
+      if (!toast || !iconEl || !msgEl) return;
+
+      iconEl.textContent = icon;
+      msgEl.textContent = message;
+      toast.classList.remove("hidden");
+
+      clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3800);
+    }
+
+    async function initHomenagemApp() {
+      // Exibe imediatamente o primeiro slide antes mesmo de consultar o banco local
+      if (window.__EMBEDDED_HOMENAGEM_DATA__ && typeof window.__EMBEDDED_HOMENAGEM_DATA__ === "object") {
+        Object.assign(appState, window.__EMBEDDED_HOMENAGEM_DATA__);
+      }
+
+      buildSlidesList();
+      presentationState.isPlaying = true;
+      renderSlide(0);
+
+      try {
+        await loadStateFromDB();
+      } catch (err) {
+        console.warn("Iniciando com estado padrão:", err);
+      }
+
+      const presMusic = document.getElementById("presentationMusicSelect");
+      const editMusic = document.getElementById("editMusicSelect");
+      const editTrans = document.getElementById("editTransitionSelect");
+
+      if (appState.customAudioDataUrl) {
+        document.getElementById("presCustomTrackOption")?.classList.remove("hidden");
+        document.getElementById("editCustomTrackOption")?.classList.remove("hidden");
+        const nameLabel = document.getElementById("customAudioFileName");
+        if (nameLabel && appState.customAudioName) {
+          nameLabel.textContent = appState.customAudioName;
+        }
+      }
+
+      if (presMusic) presMusic.value = appState.selectedMusic || "lembrancas";
+      if (editMusic) editMusic.value = appState.selectedMusic || "lembrancas";
+      if (editTrans) editTrans.value = appState.transitionEffect || "variado";
+
+      buildSlidesList();
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      if (btnPlayPause) btnPlayPause.textContent = "⏸ Pausar";
+
+      renderSlide(0);
+      MusicEngine.start();
+
+      if (window.location.hash === "#editar") {
+        openEditAuthModal();
+      }
+    }
+
+    // Atalhos de teclado na apresentação
+    document.addEventListener("keydown", (e) => {
+      const presModal = document.getElementById("presentationModal");
+      const authModal = document.getElementById("authModal");
+      if (!presModal || presModal.classList.contains("hidden")) return;
+      if (authModal && !authModal.classList.contains("hidden")) return;
+
+      if (e.key === "e" || e.key === "E") {
+        e.preventDefault();
+        openEditAuthModal();
+      } else if (e.key === "ArrowRight") {
+        nextSlide();
+      } else if (e.key === "ArrowLeft") {
+        prevSlide();
+      } else if (e.key === " ") {
+        e.preventDefault();
+        toggleAutoPlay();
+      }
+    });
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initHomenagemApp);
+    } else {
+      initHomenagemApp();
+    }
+  </script>
+</body>
+</html>
