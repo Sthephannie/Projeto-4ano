@@ -1,16 +1,14 @@
 import { neon } from '@neondatabase/serverless';
 
-// Configura limite maior para suportar o envio das fotos comprimidas em WebP
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: '45mb',
+      sizeLimit: '4mb',
     },
   },
 };
 
 export default async function handler(req, res) {
-  // Permite acesso de qualquer origem (CORS)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -29,34 +27,100 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(dbUrl);
-
-    // Cria automaticamente a tabela se ela ainda não existir no Neon
-    await sql`
-      CREATE TABLE IF NOT EXISTS homenagem_turma_4ano (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ DEFAULT NOW()
-      )
-    `;
-
-    // GET: Carrega todas as fotos e dados salvos para os pais e alunos
+    
+    // GET: Reconstrói a homenagem completa a partir dos registros leves
     if (req.method === 'GET') {
       const rows = await sql`
-        SELECT payload FROM homenagem_turma_4ano WHERE id = 'main_2026' LIMIT 1
+        SELECT id, payload FROM homenagem_turma_4ano
       `;
-      if (rows.length > 0 && rows[0].payload) {
-        return res.status(200).json({ ok: true, data: rows[0].payload });
+
+      if (!rows || rows.length === 0) {
+        return res.status(200).json({ ok: true, data: null });
       }
+
+      const metaRow = rows.find((r) => r.id === 'meta_2026');
+      const legacyRow = rows.find((r) => r.id === 'main_2026');
+
+      if (metaRow && metaRow.payload) {
+        const students = rows
+          .filter((r) => r.id.startsWith('st_item_'))
+          .map((r) => r.payload);
+        const extraMedia = rows
+          .filter((r) => r.id.startsWith('ex_item_'))
+          .map((r) => r.payload);
+
+        return res.status(200).json({
+          ok: true,
+          data: {
+            ...metaRow.payload,
+            students,
+            extraMedia,
+          },
+        });
+      }
+
+      if (legacyRow && legacyRow.payload) {
+        return res.status(200).json({ ok: true, data: legacyRow.payload });
+      }
+
       return res.status(200).json({ ok: true, data: null });
     }
 
-    // POST: Salva os dados atualizados pela professora no banco Neon
+    // POST: Salva em partes leves para nunca atingir o limite de 4.5MB da Vercel
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
       if (!body || typeof body !== 'object') {
         return res.status(400).json({ ok: false, error: 'Dados inválidos.' });
       }
 
+      if (body.part === 'meta') {
+        const jsonStr = JSON.stringify(body.data || {});
+        await sql`
+          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          VALUES ('meta_2026', ${jsonStr}::jsonb, NOW())
+          ON CONFLICT (id)
+          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+        `;
+        return res.status(200).json({ ok: true });
+      }
+
+      if (body.part === 'student' && body.id) {
+        const rowId = 'st_item_' + String(body.id);
+        const jsonStr = JSON.stringify(body.data || {});
+        await sql`
+          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
+          ON CONFLICT (id)
+          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+        `;
+        return res.status(200).json({ ok: true });
+      }
+
+      if (body.part === 'delete_student' && body.id) {
+        const rowId = 'st_item_' + String(body.id);
+        await sql`DELETE FROM homenagem_turma_4ano WHERE id = ${rowId}`;
+        return res.status(200).json({ ok: true });
+      }
+
+      if (body.part === 'extra' && body.id) {
+        const rowId = 'ex_item_' + String(body.id);
+        const jsonStr = JSON.stringify(body.data || {});
+        await sql`
+          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
+          ON CONFLICT (id)
+          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+        `;
+        return res.status(200).json({ ok: true });
+      }
+
+      if (body.part === 'delete_extra' && body.id) {
+        const rowId = 'ex_item_' + String(body.id);
+        await sql`DELETE FROM homenagem_turma_4ano WHERE id = ${rowId}`;
+        return res.status(200).json({ ok: true });
+      }
+
+      // Fallback legado
       const jsonStr = JSON.stringify(body);
       await sql`
         INSERT INTO homenagem_turma_4ano (id, payload, updated_at)

@@ -31,7 +31,6 @@
       animation: floatSlow 5s ease-in-out infinite;
     }
 
-    /* Efeitos cinematográficos de transição entre slides */
     @keyframes transFade {
       0% { opacity: 0.88; transform: scale(0.97); }
       100% { opacity: 1; transform: scale(1); }
@@ -90,7 +89,6 @@
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Garante funcionamento básico mesmo sem internet ou se o CDN do Tailwind for bloqueado */
     .hidden { display: none !important; }
     #presentationModal:not(.hidden) {
       position: fixed;
@@ -415,13 +413,13 @@
           <!-- Guia Visual de Compartilhamento com Pais e Alunos -->
           <div class="bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
-              <span class="text-2xl">☁️</span>
+              <span class="text-2xl">🐘</span>
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-emerald-300">
-                  Compartilhamento e Sincronização das Fotos
+                  Compartilhamento e Sincronização com o Banco Neon
                 </h3>
                 <p id="editCloudHelpText" class="text-xs text-blue-100 mt-0.5 leading-relaxed">
-                  Quando conectado à nuvem (<strong>☁️ Salvo na Nuvem</strong>), todas as fotos e alterações ficam visíveis automaticamente para qualquer pessoa que abrir o link. Para publicar no Google Sites, use <strong>"Baixar Compacto (Google Sites)"</strong>.
+                  Quando conectado ao Neon (<strong>🐘 Salvo no Neon (Nuvem)</strong>), todas as fotos são enviadas em lotes leves e ficam visíveis para qualquer pessoa que abrir o link da Vercel.
                 </p>
               </div>
             </div>
@@ -902,15 +900,15 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
   <div id="firebaseConfigModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-blue-100 text-slate-800">
       <h3 class="font-display font-bold text-xl text-blue-950">
-        ⚙️ Conectar Banco de Dados na Nuvem
+        🐘 Conectar Banco Neon (ou Firebase)
       </h3>
       <p class="text-xs text-slate-600 mt-1">
-        Se estiver usando o <strong>Neon</strong> na Vercel, a conexão ocorre automaticamente via <code>/api/homenagem</code>. Caso queira usar Firebase, cole o <code>firebaseConfig</code> abaixo:
+        Cole abaixo a <strong>Connection String do Neon</strong> (começa com <code>postgresql://...</code>) para conectar direto ao seu banco de dados:
       </p>
       <textarea
         id="customFirebaseConfigInput"
-        rows="5"
-        placeholder='{"apiKey": "...", "projectId": "..."}'
+        rows="4"
+        placeholder="postgresql://neondb_owner:senha@ep-xxxx.neon.tech/neondb?sslmode=require"
         class="mt-3 w-full rounded-2xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
       ></textarea>
       <p id="firebaseConfigFeedback" class="hidden text-xs font-semibold mt-1.5"></p>
@@ -942,11 +940,11 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
     window.__EMBEDDED_HOMENAGEM_DATA__ = null;
   </script>
 
-  <!-- Ponte de Armazenamento em Nuvem (Neon PostgreSQL via API Vercel + Fallback Firebase) -->
+  <!-- Ponte de Armazenamento em Nuvem (Neon PostgreSQL em Lotes Leves + Fallback Firebase) -->
   <script>
     const CloudBridge = {
       enabled: false,
-      mode: "none", // "neon" ou "firebase"
+      mode: "none",
       db: null,
       auth: null,
       fsOps: null,
@@ -968,13 +966,175 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         }
       },
 
+      async postToNeonApi(payloadObj) {
+        if (this.directNeonUrl) {
+          return await this.postToDirectNeonSql(payloadObj);
+        }
+        const res = await fetch("/api/homenagem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadObj),
+        });
+        const text = await res.text();
+        let json = {};
+        try {
+          json = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Resposta inválida da Vercel (HTTP " + res.status + ")");
+        }
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || "Erro HTTP " + res.status);
+        }
+        return json;
+      },
+
+      async runDirectNeonQuery(connStr, query, params = []) {
+        const cleaned = extractNeonConnectionString(connStr);
+        const parsed = new URL(cleaned.replace(/^postgres(ql)?:\/\//i, "https://"));
+        const endpoint = `https://${parsed.hostname}/sql`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Neon-Connection-String": cleaned,
+          },
+          body: JSON.stringify({ query, params }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || data.error || "Erro SQL Neon HTTP " + res.status);
+        }
+        return data;
+      },
+
+      async postToDirectNeonSql(payloadObj) {
+        const connStr = this.directNeonUrl;
+        await this.runDirectNeonQuery(
+          connStr,
+          `CREATE TABLE IF NOT EXISTS homenagem_turma_4ano (
+            id TEXT PRIMARY KEY,
+            payload JSONB NOT NULL,
+            updated_at TIMESTAMPTZ DEFAULT NOW()
+          )`
+        );
+
+        if (payloadObj.part === "meta") {
+          await this.runDirectNeonQuery(
+            connStr,
+            `INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+             VALUES ('meta_2026', $1::jsonb, NOW())
+             ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+            [JSON.stringify(payloadObj.data || {})]
+          );
+          return { ok: true };
+        }
+        if (payloadObj.part === "student" && payloadObj.id) {
+          await this.runDirectNeonQuery(
+            connStr,
+            `INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW())
+             ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+            ["st_item_" + String(payloadObj.id), JSON.stringify(payloadObj.data || {})]
+          );
+          return { ok: true };
+        }
+        if (payloadObj.part === "delete_student" && payloadObj.id) {
+          await this.runDirectNeonQuery(
+            connStr,
+            `DELETE FROM homenagem_turma_4ano WHERE id = $1`,
+            ["st_item_" + String(payloadObj.id)]
+          );
+          return { ok: true };
+        }
+        if (payloadObj.part === "extra" && payloadObj.id) {
+          await this.runDirectNeonQuery(
+            connStr,
+            `INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+             VALUES ($1, $2::jsonb, NOW())
+             ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+            ["ex_item_" + String(payloadObj.id), JSON.stringify(payloadObj.data || {})]
+          );
+          return { ok: true };
+        }
+        if (payloadObj.part === "delete_extra" && payloadObj.id) {
+          await this.runDirectNeonQuery(
+            connStr,
+            `DELETE FROM homenagem_turma_4ano WHERE id = $1`,
+            ["ex_item_" + String(payloadObj.id)]
+          );
+          return { ok: true };
+        }
+        return { ok: true };
+      },
+
+      async tryInitDirectNeon(connStr) {
+        try {
+          const cleaned = extractNeonConnectionString(connStr);
+          if (!cleaned || !/^postgres(ql)?:\/\//i.test(cleaned)) return false;
+          await this.runDirectNeonQuery(
+            cleaned,
+            `CREATE TABLE IF NOT EXISTS homenagem_turma_4ano (
+              id TEXT PRIMARY KEY,
+              payload JSONB NOT NULL,
+              updated_at TIMESTAMPTZ DEFAULT NOW()
+            )`
+          );
+          const result = await this.runDirectNeonQuery(
+            cleaned,
+            `SELECT id, payload FROM homenagem_turma_4ano`
+          );
+          const rows = result.rows || [];
+          this.directNeonUrl = cleaned;
+          this.enabled = true;
+          this.mode = "neon";
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
+
+          const metaRow = rows.find((r) => r.id === "meta_2026");
+          if (metaRow && metaRow.payload) {
+            const parsedMeta = typeof metaRow.payload === "string" ? JSON.parse(metaRow.payload) : metaRow.payload;
+            const students = rows
+              .filter((r) => r.id.startsWith("st_item_"))
+              .map((r) => (typeof r.payload === "string" ? JSON.parse(r.payload) : r.payload));
+            const extraMedia = rows
+              .filter((r) => r.id.startsWith("ex_item_"))
+              .map((r) => (typeof r.payload === "string" ? JSON.parse(r.payload) : r.payload));
+
+            Object.assign(window.appState, parsedMeta, { students, extraMedia });
+            if (typeof sortStudentsAlphabetically === "function") sortStudentsAlphabetically();
+            if (typeof saveStateToDB === "function") await saveStateToDB();
+            if (typeof renderAll === "function") renderAll();
+            if (!document.getElementById("presentationModal")?.classList.contains("hidden")) {
+              if (typeof buildSlidesList === "function") buildSlidesList();
+              if (typeof renderSlide === "function") renderSlide(0);
+            }
+          }
+          return true;
+        } catch (err) {
+          this.lastNeonReason = "⚠️ Erro Neon: " + (err.message || "Falha na string");
+          return false;
+        }
+      },
+
       async tryInitNeonApi() {
         try {
+          const savedConn = window.appState?.customFirebaseConfig || "";
+          if (extractNeonConnectionString(savedConn)) {
+            const directOk = await this.tryInitDirectNeon(savedConn);
+            if (directOk) return true;
+          }
           if (window.location.protocol === "file:") return false;
-          const res = await fetch("/api/homenagem", { method: "GET", cache: "no-store" });
-          if (!res.ok) return false;
-          const json = await res.json();
-          if (json && json.ok) {
+          let res = await fetch("/api/homenagem", { method: "GET", cache: "no-store" });
+          if (res.status >= 500) {
+            await new Promise((r) => setTimeout(r, 800));
+            res = await fetch("/api/homenagem", { method: "GET", cache: "no-store" });
+          }
+          let json = null;
+          try {
+            json = await res.json();
+          } catch (e) {
+            json = null;
+          }
+          if (res.ok && json && json.ok) {
             this.enabled = true;
             this.mode = "neon";
             this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
@@ -990,45 +1150,85 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
             }
             return true;
           }
+          if (res.status === 404) {
+            this.lastNeonReason = "⚠️ API /api/homenagem não encontrada na Vercel";
+          } else if (json && json.error) {
+            this.lastNeonReason = "⚠️ Neon: " + json.error;
+          } else {
+            this.lastNeonReason = "⚠️ Neon HTTP " + res.status;
+          }
           return false;
         } catch (e) {
+          this.lastNeonReason = "⚠️ Sem conexão com /api/homenagem";
           return false;
         }
+      },
+
+      buildMetaOnly(stateObj) {
+        return {
+          editPassword: stateObj.editPassword,
+          selectedMusic: stateObj.selectedMusic,
+          transitionEffect: stateObj.transitionEffect,
+          mainPhotoDataUrl: stateObj.mainPhotoDataUrl || "",
+          heroTitleHtml: stateObj.heroTitleHtml,
+          heroMessageText: stateObj.heroMessageText,
+          closingImageDataUrl: stateObj.closingImageDataUrl || "",
+          closingTitleText: stateObj.closingTitleText,
+          closingMessageText: stateObj.closingMessageText,
+          updatedAt: Date.now()
+        };
       },
 
       async saveFullStateToNeon(stateObj) {
         if (!this.enabled || this.mode !== "neon") return false;
         try {
-          this.updateBadge("⏳ Salvando no Neon...", true);
-          const cleanPayload = JSON.parse(JSON.stringify(stateObj));
-          // Remove vídeos muito grandes antes de enviar para a API
-          if (Array.isArray(cleanPayload.extraMedia)) {
-            cleanPayload.extraMedia = cleanPayload.extraMedia.filter(
-              (item) => !(item.type === "video" && item.dataUrl && item.dataUrl.length > 3 * 1024 * 1024)
-            );
-          }
-          const res = await fetch("/api/homenagem", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(cleanPayload),
+          const validExtras = (stateObj.extraMedia || []).filter(
+            (item) => !(item.type === "video" && item.dataUrl && item.dataUrl.length > 2.5 * 1024 * 1024)
+          );
+          const totalSteps = 1 + (stateObj.students || []).length + validExtras.length;
+          let step = 0;
+
+          step++;
+          this.updateBadge(`⏳ Salvando capa (${step}/${totalSteps})...`, true);
+          await this.postToNeonApi({
+            part: "meta",
+            data: this.buildMetaOnly(stateObj)
           });
-          const json = await res.json();
-          if (res.ok && json.ok) {
-            this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
-            return true;
+
+          for (const st of stateObj.students || []) {
+            step++;
+            this.updateBadge(`⏳ Salvando alunos (${step}/${totalSteps})...`, true);
+            await this.postToNeonApi({
+              part: "student",
+              id: st.id,
+              data: st
+            });
           }
-          this.updateBadge("⚠️ Erro ao salvar no Neon", false);
-          return false;
+
+          for (const ex of validExtras) {
+            step++;
+            this.updateBadge(`⏳ Salvando lembranças (${step}/${totalSteps})...`, true);
+            await this.postToNeonApi({
+              part: "extra",
+              id: ex.id,
+              data: ex
+            });
+          }
+
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
+          return true;
         } catch (err) {
           console.error("Erro POST Neon:", err);
-          this.updateBadge("⚠️ Erro de conexão Neon", false);
+          this.updateBadge("⚠️ Erro Neon: " + (err.message || "Falha"), false);
+          if (typeof showToast === "function") {
+            showToast("Erro ao salvar no Neon: " + (err.message || "Verifique DATABASE_URL"), "⚠️");
+          }
           return false;
         }
       },
 
       async init() {
         try {
-          // 1. Tenta conectar automaticamente à API do Neon na Vercel
           const neonOk = await this.tryInitNeonApi();
           if (neonOk) return true;
 
@@ -1045,7 +1245,7 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
           }
 
           if (!rawConfig) {
-            this.updateBadge("💾 Modo Local (Use Baixar Compacto)", false);
+            this.updateBadge(this.lastNeonReason || "💾 Modo Local (Use Baixar Compacto)", false);
             return false;
           }
 
@@ -1098,7 +1298,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
 
         const base = this.getPublicBasePath();
 
-        // 1. Documento principal de configurações e capa
         const metaDocRef = doc(this.db, ...base, "homenagem_meta", "main");
         const unsubMeta = onSnapshot(metaDocRef, (snap) => {
           if (snap.exists() && typeof window.applyCloudMeta === "function") {
@@ -1107,7 +1306,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         }, (err) => console.warn("Erro listener meta:", err));
         this.unsubscribers.push(unsubMeta);
 
-        // 2. Coleção de alunos
         const studentsColRef = collection(this.db, ...base, "homenagem_students");
         const unsubStudents = onSnapshot(studentsColRef, (snapshot) => {
           const list = [];
@@ -1118,7 +1316,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         }, (err) => console.warn("Erro listener students:", err));
         this.unsubscribers.push(unsubStudents);
 
-        // 3. Coleção de lembranças extras
         const extrasColRef = collection(this.db, ...base, "homenagem_extras");
         const unsubExtras = onSnapshot(extrasColRef, (snapshot) => {
           const list = [];
@@ -1133,7 +1330,9 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       async saveMeta(metaPayload) {
         if (!this.enabled) return;
         if (this.mode === "neon") {
-          await this.saveFullStateToNeon(window.appState);
+          this.updateBadge("⏳ Salvando no Neon...", true);
+          await this.postToNeonApi({ part: "meta", data: metaPayload });
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
           return;
         }
         if (!this.db || !this.fsOps) return;
@@ -1146,7 +1345,9 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       async saveStudent(student) {
         if (!this.enabled || !student || !student.id) return;
         if (this.mode === "neon") {
-          await this.saveFullStateToNeon(window.appState);
+          this.updateBadge("⏳ Salvando no Neon...", true);
+          await this.postToNeonApi({ part: "student", id: student.id, data: student });
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
           return;
         }
         if (!this.db || !this.fsOps) return;
@@ -1159,7 +1360,8 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       async deleteStudent(studentId) {
         if (!this.enabled || !studentId) return;
         if (this.mode === "neon") {
-          await this.saveFullStateToNeon(window.appState);
+          await this.postToNeonApi({ part: "delete_student", id: studentId });
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
           return;
         }
         if (!this.db || !this.fsOps) return;
@@ -1172,7 +1374,10 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       async saveExtra(extraItem) {
         if (!this.enabled || !extraItem || !extraItem.id) return;
         if (this.mode === "neon") {
-          await this.saveFullStateToNeon(window.appState);
+          if (extraItem.type === "video" && extraItem.dataUrl && extraItem.dataUrl.length > 2.5 * 1024 * 1024) return;
+          this.updateBadge("⏳ Salvando no Neon...", true);
+          await this.postToNeonApi({ part: "extra", id: extraItem.id, data: extraItem });
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
           return;
         }
         if (!this.db || !this.fsOps) return;
@@ -1185,7 +1390,8 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       async deleteExtra(extraId) {
         if (!this.enabled || !extraId) return;
         if (this.mode === "neon") {
-          await this.saveFullStateToNeon(window.appState);
+          await this.postToNeonApi({ part: "delete_extra", id: extraId });
+          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
           return;
         }
         if (!this.db || !this.fsOps) return;
@@ -1197,15 +1403,16 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
     };
 
     window.CloudBridge = CloudBridge;
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(() => {
-        CloudBridge.init();
-      }, 250);
-    });
   </script>
 
   <!-- Lógica Principal da Aplicação -->
   <script>
+    function extractNeonConnectionString(raw) {
+      if (!raw) return "";
+      const match = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"`]+/i);
+      return match ? match[0].trim() : "";
+    }
+
     const DB_NAME = "Homenagem4AnoDB_v1";
     const STORE_NAME = "appStateStore";
     const DEFAULT_PASSWORD = "4ano2026";
@@ -1237,9 +1444,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       musicMuted: false
     };
 
-    // =========================================================================
-    // BANCO DE DADOS LOCAL (INDEXEDDB COM FALLBACK SEGURO PARA SANDBOX/IFRAME)
-    // =========================================================================
     function openDB() {
       return new Promise((resolve, reject) => {
         let settled = false;
@@ -1312,30 +1516,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
           try { indexedDB.deleteDatabase(DB_NAME); } catch (e) {}
           return;
         }
-        if (window.__VSCODE_LOCAL_FOTOS__ && window.__VSCODE_LOCAL_FOTOS__.ativa) {
-          const cfg = window.__VSCODE_LOCAL_FOTOS__;
-          if (cfg.fotoPrincipal) appState.mainPhotoDataUrl = cfg.fotoPrincipal;
-          if (cfg.cartaoFinal) appState.closingImageDataUrl = cfg.cartaoFinal;
-          if (Array.isArray(cfg.alunos) && cfg.alunos.length > 0) {
-            appState.students = cfg.alunos.map((a, idx) => ({
-              id: "vs_st_" + idx,
-              name: a.nome || "Aluno(a)",
-              photoUrl: a.foto || "",
-              caricatureUrl: a.caricatura || ""
-            }));
-            sortStudentsAlphabetically();
-          }
-          if (Array.isArray(cfg.eventos) && cfg.eventos.length > 0) {
-            appState.extraMedia = cfg.eventos.map((ev, idx) => ({
-              id: "vs_ex_" + idx,
-              type: ev.tipo || "image",
-              caption: ev.pasta || "Recordação do 4º Ano",
-              folderName: ev.pasta || "Recordação do 4º Ano",
-              dataUrl: ev.arquivo || ""
-            }));
-          }
-          return;
-        }
         if (window.__EMBEDDED_HOMENAGEM_DATA__ && typeof window.__EMBEDDED_HOMENAGEM_DATA__ === "object") {
           Object.assign(appState, window.__EMBEDDED_HOMENAGEM_DATA__);
           return;
@@ -1343,7 +1523,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         const db = await openDB();
         return new Promise((resolve) => {
           const readTimeout = setTimeout(() => {
-            console.warn("Leitura do banco local demorou demais (arquivo pesado). Ignorando cache antigo.");
             resolve();
           }, 1200);
           const tx = db.transaction(STORE_NAME, "readonly");
@@ -1372,9 +1551,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       }
     }
 
-    // =========================================================================
-    // SINCRONIZAÇÃO COM A NUVEM (FIREBASE)
-    // =========================================================================
     async function syncMetaToCloud() {
       if (!window.CloudBridge || !window.CloudBridge.enabled) return;
       try {
@@ -1407,7 +1583,7 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
     async function syncSingleExtraToCloud(extraItem) {
       if (!window.CloudBridge || !window.CloudBridge.enabled) return;
       try {
-        if (extraItem.dataUrl && extraItem.dataUrl.length > 750000) return;
+        if (window.CloudBridge.mode === "firebase" && extraItem.dataUrl && extraItem.dataUrl.length > 750000) return;
         await window.CloudBridge.saveExtra(extraItem);
       } catch (e) {
         console.warn("Falha ao sincronizar mídia extra:", e);
@@ -1416,16 +1592,17 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
 
     async function forceSyncAllToCloud() {
       if (!window.CloudBridge || !window.CloudBridge.enabled) {
-        showToast("Banco na nuvem ainda não conectado. Configure o Neon na Vercel ou use 'Baixar Compacto'!", "💾");
-        return;
+        const connected = window.CloudBridge ? await window.CloudBridge.tryInitNeonApi() : false;
+        if (!connected) {
+          showToast("Banco Neon não respondeu em /api/homenagem. Confira o deploy na Vercel e a variável DATABASE_URL!", "⚠️");
+          return;
+        }
       }
       if (window.CloudBridge.mode === "neon") {
-        showToast("Salvando todas as fotos no banco Neon...", "🐘");
+        showToast("Enviando todas as fotos em pacotes leves para o Neon...", "🐘");
         const ok = await window.CloudBridge.saveFullStateToNeon(appState);
         if (ok) {
           showToast("Tudo salvo no Neon! Qualquer pessoa que abrir o link já verá as fotos.", "✅");
-        } else {
-          showToast("Erro ao salvar no Neon. Verifique se as fotos não passaram do limite.", "⚠️");
         }
         return;
       }
@@ -1482,9 +1659,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       }
     };
 
-    // =========================================================================
-    // UTILITÁRIOS DE IMAGEM, VÍDEO E ORDEM ALFABÉTICA
-    // =========================================================================
     function escapeXml(unsafe) {
       return String(unsafe || "").replace(/[<>&'"]/g, (c) => {
         switch (c) {
@@ -1673,9 +1847,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       return fallbackFolder || cleanDisplayName(file.name);
     }
 
-    // =========================================================================
-    // MOTOR MUSICAL SUAVE (WEB AUDIO API + SUPORTE A MP3/WAV)
-    // =========================================================================
     const MusicEngine = {
       ctx: null,
       intervalId: null,
@@ -1842,9 +2013,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       showToast("Efeito de transição atualizado!");
     }
 
-    // =========================================================================
-    // IMPORTAÇÃO E EDIÇÃO DE FOTOS, ALUNOS E VÍDEOS
-    // =========================================================================
     async function handleMainPhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -2088,9 +2256,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       showToast("Item removido.");
     }
 
-    // =========================================================================
-    // RENDERIZAÇÃO DO MODO DE EDIÇÃO
-    // =========================================================================
     function renderAll() {
       const mainImg = document.getElementById("mainClassPhoto");
       if (mainImg) mainImg.src = appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER;
@@ -2255,13 +2420,9 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       `;
     }
 
-    // =========================================================================
-    // APRESENTAÇÃO EM TELA CHEIA (SLIDESHOW AUTOMÁTICO)
-    // =========================================================================
     function buildSlidesList() {
       const slides = [];
 
-      // Slide 1: Capa Principal
       slides.push({
         type: "cover",
         badge: "1. Foto Principal da Turma",
@@ -2270,7 +2431,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         message: appState.heroMessageText
       });
 
-      // Parte 2: Todos os Alunos em Ordem Alfabética
       sortStudentsAlphabetically();
       appState.students.forEach((st, index) => {
         slides.push({
@@ -2282,7 +2442,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         });
       });
 
-      // Parte 3: Demais Fotos e Vídeos das Pastas
       appState.extraMedia.forEach((item, index) => {
         slides.push({
           type: item.type,
@@ -2292,7 +2451,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         });
       });
 
-      // Slide Final: Mensagem / Cartão da Professora Wiviani
       slides.push({
         type: "closing",
         badge: "4. Encerramento • Profª Wiviani",
@@ -2325,7 +2483,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       if (!stage || !slide) return;
       const animClass = getTransitionClass(safeIndex);
 
-      // Libera memória de vídeos anteriores antes de trocar o slide
       const prevVideo = stage.querySelector("video");
       if (prevVideo) {
         try {
@@ -2454,142 +2611,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
 
           stage.innerHTML = `
             <div class="${animClass} my-auto relative max-w-[620px] w-full max-h-[82vh] overflow-y-auto bg-white text-slate-900 rounded-2xl shadow-2xl border-2 border-amber-200 px-8 sm:px-14 py-9 sm:py-11 select-none" style="font-family: Georgia, 'Times New Roman', serif;">
-              
-              <!-- Topo: Flor Esquerda + Ramo Horizontal + Flor Direita -->
-              <svg class="pointer-events-none absolute top-1.5 left-1.5 w-16 h-16 sm:w-20 sm:h-20 z-10" viewBox="0 0 100 100">
-                <g transform="translate(50,50)">
-                  <g fill="#f97316" stroke="#7c2d12" stroke-width="1.5">
-                    <circle cx="0" cy="-32" r="11"/><circle cx="22" cy="-22" r="11"/><circle cx="32" cy="0" r="11"/><circle cx="22" cy="22" r="11"/>
-                    <circle cx="0" cy="32" r="11"/><circle cx="-22" cy="22" r="11"/><circle cx="-32" cy="0" r="11"/><circle cx="-22" cy="-22" r="11"/>
-                  </g>
-                  <circle r="24" fill="#facc15" stroke="#7c2d12" stroke-width="1.5"/>
-                  <circle r="15" fill="#ef4444" stroke="#7c2d12" stroke-width="1.5"/>
-                  <circle r="8" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
-                </g>
-              </svg>
-
-              <svg class="pointer-events-none absolute top-5 left-16 right-16 w-[calc(100%-8rem)] h-8" viewBox="0 0 400 32" preserveAspectRatio="none">
-                <line x1="0" y1="16" x2="400" y2="16" stroke="#3f6212" stroke-width="2.5"/>
-                <g fill="#65a30d" stroke="#365314" stroke-width="1">
-                  <ellipse cx="25" cy="9" rx="7" ry="4" transform="rotate(-25 25 9)"/><ellipse cx="32" cy="23" rx="7" ry="4" transform="rotate(25 32 23)"/>
-                  <ellipse cx="65" cy="9" rx="7" ry="4" transform="rotate(-25 65 9)"/><ellipse cx="72" cy="23" rx="7" ry="4" transform="rotate(25 72 23)"/>
-                  <ellipse cx="105" cy="9" rx="7" ry="4" transform="rotate(-25 105 9)"/><ellipse cx="112" cy="23" rx="7" ry="4" transform="rotate(25 112 23)"/>
-                  <ellipse cx="145" cy="9" rx="7" ry="4" transform="rotate(-25 145 9)"/><ellipse cx="152" cy="23" rx="7" ry="4" transform="rotate(25 152 23)"/>
-                  <ellipse cx="185" cy="9" rx="7" ry="4" transform="rotate(-25 185 9)"/><ellipse cx="192" cy="23" rx="7" ry="4" transform="rotate(25 192 23)"/>
-                  <ellipse cx="225" cy="9" rx="7" ry="4" transform="rotate(-25 225 9)"/><ellipse cx="232" cy="23" rx="7" ry="4" transform="rotate(25 232 23)"/>
-                  <ellipse cx="265" cy="9" rx="7" ry="4" transform="rotate(-25 265 9)"/><ellipse cx="272" cy="23" rx="7" ry="4" transform="rotate(25 272 23)"/>
-                  <ellipse cx="305" cy="9" rx="7" ry="4" transform="rotate(-25 305 9)"/><ellipse cx="312" cy="23" rx="7" ry="4" transform="rotate(25 312 23)"/>
-                  <ellipse cx="345" cy="9" rx="7" ry="4" transform="rotate(-25 345 9)"/><ellipse cx="352" cy="23" rx="7" ry="4" transform="rotate(25 352 23)"/>
-                  <ellipse cx="380" cy="9" rx="7" ry="4" transform="rotate(-25 380 9)"/><ellipse cx="386" cy="23" rx="7" ry="4" transform="rotate(25 386 23)"/>
-                </g>
-              </svg>
-
-              <svg class="pointer-events-none absolute top-1.5 right-1.5 w-16 h-16 sm:w-20 sm:h-20 z-10" viewBox="0 0 100 100">
-                <g transform="translate(50,50)">
-                  <g fill="#f97316" stroke="#7c2d12" stroke-width="1.5">
-                    <circle cx="0" cy="-32" r="11"/><circle cx="22" cy="-22" r="11"/><circle cx="32" cy="0" r="11"/><circle cx="22" cy="22" r="11"/>
-                    <circle cx="0" cy="32" r="11"/><circle cx="-22" cy="22" r="11"/><circle cx="-32" cy="0" r="11"/><circle cx="-22" cy="-22" r="11"/>
-                  </g>
-                  <circle r="24" fill="#facc15" stroke="#7c2d12" stroke-width="1.5"/>
-                  <circle r="15" fill="#ef4444" stroke="#7c2d12" stroke-width="1.5"/>
-                  <circle r="8" fill="#fb923c" stroke="#7c2d12" stroke-width="1.5"/>
-                </g>
-              </svg>
-
-              <!-- Ramo Lateral Esquerdo -->
-              <svg class="pointer-events-none absolute top-16 bottom-2 left-1.5 w-12 sm:w-14 h-[calc(100%-4.5rem)]" viewBox="0 0 60 500" preserveAspectRatio="none">
-                <line x1="30" y1="0" x2="30" y2="445" stroke="#3f6212" stroke-width="3"/>
-                <g fill="#65a30d" stroke="#365314" stroke-width="1">
-                  <ellipse cx="20" cy="40" rx="9" ry="4.5" transform="rotate(-28 20 40)"/>
-                  <ellipse cx="40" cy="70" rx="9" ry="4.5" transform="rotate(28 40 70)"/>
-                  <ellipse cx="20" cy="110" rx="9" ry="4.5" transform="rotate(-28 20 110)"/>
-                  <ellipse cx="40" cy="150" rx="9" ry="4.5" transform="rotate(28 40 150)"/>
-                  <ellipse cx="20" cy="195" rx="9" ry="4.5" transform="rotate(-28 20 195)"/>
-                  <ellipse cx="40" cy="235" rx="9" ry="4.5" transform="rotate(28 40 235)"/>
-                  <ellipse cx="20" cy="280" rx="9" ry="4.5" transform="rotate(-28 20 280)"/>
-                  <ellipse cx="40" cy="320" rx="9" ry="4.5" transform="rotate(28 40 320)"/>
-                  <ellipse cx="20" cy="365" rx="9" ry="4.5" transform="rotate(-28 20 365)"/>
-                  <ellipse cx="40" cy="405" rx="9" ry="4.5" transform="rotate(28 40 405)"/>
-                </g>
-                <path d="M40 30 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M18 75 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M18 155 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M18 205 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M40 250 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M18 295 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M40 335 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M18 380 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <rect x="8" y="442" width="44" height="10" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="1.5"/>
-                <polygon points="12,452 48,452 43,496 17,496" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
-              </svg>
-
-              <!-- Ramo Lateral Direito -->
-              <svg class="pointer-events-none absolute top-16 bottom-2 right-1.5 w-12 sm:w-14 h-[calc(100%-4.5rem)]" viewBox="0 0 60 500" preserveAspectRatio="none">
-                <line x1="30" y1="0" x2="30" y2="445" stroke="#3f6212" stroke-width="3"/>
-                <g fill="#65a30d" stroke="#365314" stroke-width="1">
-                  <ellipse cx="40" cy="40" rx="9" ry="4.5" transform="rotate(28 40 40)"/>
-                  <ellipse cx="20" cy="70" rx="9" ry="4.5" transform="rotate(-28 20 70)"/>
-                  <ellipse cx="40" cy="110" rx="9" ry="4.5" transform="rotate(28 40 110)"/>
-                  <ellipse cx="20" cy="150" rx="9" ry="4.5" transform="rotate(-28 20 150)"/>
-                  <ellipse cx="40" cy="195" rx="9" ry="4.5" transform="rotate(28 40 195)"/>
-                  <ellipse cx="20" cy="235" rx="9" ry="4.5" transform="rotate(-28 20 235)"/>
-                  <ellipse cx="40" cy="280" rx="9" ry="4.5" transform="rotate(28 40 280)"/>
-                  <ellipse cx="20" cy="320" rx="9" ry="4.5" transform="rotate(-28 20 320)"/>
-                  <ellipse cx="40" cy="365" rx="9" ry="4.5" transform="rotate(28 40 365)"/>
-                  <ellipse cx="20" cy="405" rx="9" ry="4.5" transform="rotate(-28 20 405)"/>
-                </g>
-                <path d="M20 30 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M42 75 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M42 155 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M42 205 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M20 250 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M42 295 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <path d="M20 335 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#9333ea" stroke="#581c87" stroke-width="1"/>
-                <path d="M42 380 c-4-5-11-2-11 4 0 6 11 12 11 12s11-6 11-12c0-6-7-9-11-4z" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-                <rect x="8" y="442" width="44" height="10" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="1.5"/>
-                <polygon points="12,452 48,452 43,496 17,496" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
-              </svg>
-
-              <!-- Fadinhas Decorativas na Base -->
-              <svg class="pointer-events-none hidden sm:block absolute bottom-3 left-11 w-16 h-20 z-10" viewBox="0 0 80 100">
-                <ellipse cx="26" cy="45" rx="14" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2" transform="rotate(-20 26 45)"/>
-                <ellipse cx="52" cy="45" rx="14" ry="9" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2" transform="rotate(20 52 45)"/>
-                <circle cx="39" cy="26" r="12" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.2"/>
-                <path d="M27 24 Q39 10 51 24" fill="#78350f"/>
-                <circle cx="35" cy="26" r="1.5" fill="#1e293b"/><circle cx="43" cy="26" r="1.5" fill="#1e293b"/>
-                <path d="M36 31 Q39 34 42 31" fill="none" stroke="#be123c" stroke-width="1.2"/>
-                <polygon points="31,38 47,38 53,68 25,68" fill="#9333ea" stroke="#581c87" stroke-width="1.2"/>
-                <polygon points="31,62 47,62 50,68 28,68" fill="#facc15"/>
-                <line x1="52" y1="48" x2="66" y2="28" stroke="#78350f" stroke-width="2"/>
-                <polygon points="66,20 68,26 74,26 69,30 71,36 66,32 61,36 63,30 58,26 64,26" fill="#facc15" stroke="#b45309" stroke-width="1"/>
-              </svg>
-
-              <svg class="pointer-events-none hidden sm:block absolute bottom-3 right-11 w-16 h-20 z-10" viewBox="0 0 80 100">
-                <ellipse cx="28" cy="45" rx="14" ry="9" fill="#fbcfe8" stroke="#db2777" stroke-width="1.2" transform="rotate(-20 28 45)"/>
-                <ellipse cx="54" cy="45" rx="14" ry="9" fill="#fbcfe8" stroke="#db2777" stroke-width="1.2" transform="rotate(20 54 45)"/>
-                <circle cx="41" cy="26" r="12" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.2"/>
-                <path d="M29 24 Q41 10 53 24" fill="#92400e"/>
-                <circle cx="37" cy="26" r="1.5" fill="#1e293b"/><circle cx="45" cy="26" r="1.5" fill="#1e293b"/>
-                <path d="M38 31 Q41 34 44 31" fill="none" stroke="#be123c" stroke-width="1.2"/>
-                <polygon points="33,38 49,38 55,68 27,68" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
-                <polygon points="33,58 49,58 53,68 29,68" fill="#facc15"/>
-              </svg>
-
-              <!-- Ramo Inferior Horizontal -->
-              <svg class="pointer-events-none absolute bottom-2 left-16 right-16 w-[calc(100%-8rem)] h-6" viewBox="0 0 400 24" preserveAspectRatio="none">
-                <line x1="0" y1="12" x2="400" y2="12" stroke="#3f6212" stroke-width="2.5"/>
-                <g fill="#65a30d" stroke="#365314" stroke-width="1">
-                  <ellipse cx="35" cy="6" rx="7" ry="3.5" transform="rotate(-22 35 6)"/><ellipse cx="42" cy="18" rx="7" ry="3.5" transform="rotate(22 42 18)"/>
-                  <ellipse cx="85" cy="6" rx="7" ry="3.5" transform="rotate(-22 85 6)"/><ellipse cx="92" cy="18" rx="7" ry="3.5" transform="rotate(22 92 18)"/>
-                  <ellipse cx="135" cy="6" rx="7" ry="3.5" transform="rotate(-22 135 6)"/><ellipse cx="142" cy="18" rx="7" ry="3.5" transform="rotate(22 142 18)"/>
-                  <ellipse cx="185" cy="6" rx="7" ry="3.5" transform="rotate(-22 185 6)"/><ellipse cx="192" cy="18" rx="7" ry="3.5" transform="rotate(22 192 18)"/>
-                  <ellipse cx="235" cy="6" rx="7" ry="3.5" transform="rotate(-22 235 6)"/><ellipse cx="242" cy="18" rx="7" ry="3.5" transform="rotate(22 242 18)"/>
-                  <ellipse cx="285" cy="6" rx="7" ry="3.5" transform="rotate(-22 285 6)"/><ellipse cx="292" cy="18" rx="7" ry="3.5" transform="rotate(22 292 18)"/>
-                  <ellipse cx="335" cy="6" rx="7" ry="3.5" transform="rotate(-22 335 6)"/><ellipse cx="342" cy="18" rx="7" ry="3.5" transform="rotate(22 342 18)"/>
-                </g>
-              </svg>
-
-              <!-- Conteúdo Central do Poema -->
               <div class="relative z-10 text-center px-2 sm:px-4 pt-3 pb-4">
                 <h2 class="italic font-bold text-lg sm:text-2xl text-slate-950 tracking-tight mb-5">
                   ${slide.title}
@@ -2643,9 +2664,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       if (presentationState.isPlaying) scheduleNextSlide();
     }
 
-    // =========================================================================
-    // CONTROLE DE ACESSO POR SENHA & MODAIS
-    // =========================================================================
     function openEditAuthModal() {
       document.getElementById("editPasswordInput").value = "";
       document.getElementById("authErrorMsg").classList.add("hidden");
@@ -2801,9 +2819,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       showToast("Mídia do Google Drive adicionada!");
     }
 
-    // =========================================================================
-    // MODAL DE CONFIGURAÇÃO DO BANCO DE DADOS FIREBASE PRÓPRIO
-    // =========================================================================
     function openFirebaseConfigModal() {
       const input = document.getElementById("customFirebaseConfigInput");
       const feedback = document.getElementById("firebaseConfigFeedback");
@@ -2820,15 +2835,34 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       const raw = document.getElementById("customFirebaseConfigInput").value.trim();
       const feedback = document.getElementById("firebaseConfigFeedback");
       if (!raw) {
-        feedback.textContent = "Cole o JSON de configuração do Firebase antes de salvar.";
+        feedback.textContent = "Cole a string do Neon (postgresql://...) ou o JSON do Firebase.";
         feedback.className = "text-xs font-semibold mt-1.5 text-rose-600";
         feedback.classList.remove("hidden");
         return;
       }
 
       try {
+        const neonConn = extractNeonConnectionString(raw);
+        if (neonConn) {
+          appState.customFirebaseConfig = neonConn;
+          await saveStateToDB();
+          if (window.CloudBridge) {
+            const ok = await window.CloudBridge.tryInitDirectNeon(neonConn);
+            if (ok) {
+              feedback.textContent = "🐘 Conectado diretamente ao Neon com sucesso!";
+              feedback.className = "text-xs font-semibold mt-1.5 text-emerald-600";
+              feedback.classList.remove("hidden");
+              setTimeout(closeFirebaseConfigModal, 1200);
+              return;
+            }
+          }
+          throw new Error(window.CloudBridge?.lastNeonReason || "Não foi possível conectar ao Neon.");
+        }
+
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error("Formato inválido");
+        if (!jsonMatch) {
+          throw new Error("Cole a URL começando com postgresql://... copiada do painel do Neon.");
+        }
         const normalizedJson = jsonMatch[0].replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
         const parsed = JSON.parse(normalizedJson);
         if (!parsed.apiKey || !parsed.projectId) {
@@ -2849,7 +2883,7 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
             return;
           }
         }
-        throw new Error("Não foi possível autenticar no Firebase. Verifique se o Login Anônimo está ativado.");
+        throw new Error("Não foi possível autenticar no Firebase.");
       } catch (err) {
         feedback.textContent = "Erro: " + (err.message || "JSON inválido.");
         feedback.className = "text-xs font-semibold mt-1.5 text-rose-600";
@@ -2868,9 +2902,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       showToast("Configuração de banco de dados removida.");
     }
 
-    // =========================================================================
-    // EXPORTAÇÃO AUTOCONTIDA (GERA ARQUIVO ÚNICO COM FOTOS E ESTILOS EMBUTIDOS)
-    // =========================================================================
     function recompressDataUrl(dataUrl, maxWidth, quality) {
       return new Promise((resolve) => {
         if (!dataUrl || !dataUrl.startsWith("data:image/") || dataUrl.startsWith("data:image/svg")) {
@@ -2904,12 +2935,10 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         if (copy.selectedMusic === "custom") copy.selectedMusic = "lembrancas";
       }
 
-      // Remove vídeos embutidos pesados (use links do Google Drive para vídeos)
       copy.extraMedia = copy.extraMedia.filter(
         (item) => item.type !== "video" || (item.dataUrl && item.dataUrl.length < 80000)
       );
 
-      // Calcula orçamento de bytes para garantir que o HTML final fique abaixo de ~850 KB (seguro para Google Sites)
       const totalImages =
         (copy.mainPhotoDataUrl ? 1 : 0) +
         (copy.closingImageDataUrl ? 1 : 0) +
@@ -2917,7 +2946,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         copy.extraMedia.filter((e) => e.type === "image" && e.dataUrl).length;
 
       const safeCount = Math.max(totalImages, 1);
-      // Define resolução e qualidade adaptativas conforme o total de imagens
       let studentWidth = 170;
       let studentQuality = 0.45;
       let eventWidth = 260;
@@ -2965,7 +2993,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
 
       const payloadToEmbed = compactMode ? await buildCompactStateCopy() : appState;
 
-      // Clona apenas a estrutura leve sem imagens carregadas no DOM
       const clone = document.documentElement.cloneNode(true);
       clone.querySelectorAll("base").forEach((el) => el.remove());
       clone.querySelectorAll("script").forEach((el) => {
@@ -3000,7 +3027,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       clone.querySelector("#presentationModal").classList.remove("hidden");
       clone.querySelector("body").classList.add("overflow-hidden");
 
-      // Monta o HTML usando Array de pedaços sem que a string de busca colida consigo mesma
       const marker = "window.__EMBEDDED_" + "HOMENAGEM_DATA__ = null;";
       const templateHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
       const parts = templateHtml.split(marker);
@@ -3076,7 +3102,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         let finalHtml = await buildExportableHtmlString(false);
         let sizeKb = Math.round(finalHtml.length / 1024);
 
-        // Se ultrapassar 2.4 MB, comprime automaticamente em WebP para caber na área de transferência
         if (sizeKb > 2400) {
           finalHtml = await buildExportableHtmlString(true);
           sizeKb = Math.round(finalHtml.length / 1024);
@@ -3124,7 +3149,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
           showToast("Esse arquivo HTML não possui fotos salvas.", "⚠️");
           return;
         }
-        // Percorre exatamente o objeto JSON balanceando chaves e respeitando aspas
         let depth = 0;
         let inString = false;
         let escaped = false;
@@ -3157,7 +3181,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
           throw new Error("JSON incompleto no arquivo HTML");
         }
         let rawJson = text.slice(jsonStart, jsonEnd);
-        // Remove vídeos pesados embutidos antes do JSON.parse para não travar a memória do navegador
         rawJson = rawJson.replace(/"dataUrl"\s*:\s*"data:video\/[^"]+"/g, '"dataUrl":""');
         const parsed = JSON.parse(rawJson);
         if (parsed && typeof parsed === "object") {
@@ -3174,17 +3197,19 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
           Object.assign(appState, parsed);
           await saveStateToDB();
           renderAll();
-          if (window.CloudBridge && window.CloudBridge.enabled) {
-            await forceSyncAllToCloud();
+          if (window.CloudBridge) {
+            if (!window.CloudBridge.enabled) {
+              await window.CloudBridge.tryInitNeonApi();
+            }
+            if (window.CloudBridge.enabled) {
+              await forceSyncAllToCloud();
+            }
           }
           if (removedHeavyVideos > 0) {
-            showToast(`Recuperado! ${removedHeavyVideos} vídeo(s) gigante(s) removidos e dados enviados para a nuvem!`, "✅");
+            showToast(`Recuperado! ${removedHeavyVideos} vídeo(s) gigante(s) removidos e dados enviados para o Neon!`, "✅");
           } else {
             showToast(`Recuperado (${appState.students.length} alunos e ${appState.extraMedia.length} lembranças) e salvo!`, "✅");
           }
-          // Salva e baixa automaticamente o arquivo HTML já com todas as fotos embutidas
-          await new Promise((r) => setTimeout(r, 400));
-          await exportSelfContainedHtml(false);
         }
       } catch (err) {
         console.error("Erro ao importar HTML anterior:", err);
@@ -3193,9 +3218,6 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       event.target.value = "";
     }
 
-    // =========================================================================
-    // NOTIFICAÇÕES & INICIALIZAÇÃO AUTOMÁTICA DA APRESENTAÇÃO
-    // =========================================================================
     let toastTimeoutId = null;
     function showToast(message, icon = "✅") {
       const toast = document.getElementById("toastNotification");
@@ -3210,11 +3232,10 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       clearTimeout(toastTimeoutId);
       toastTimeoutId = setTimeout(() => {
         toast.classList.add("hidden");
-      }, 3800);
+      }, 4500);
     }
 
     async function initHomenagemApp() {
-      // Exibe imediatamente o primeiro slide antes mesmo de consultar o banco local
       if (window.__EMBEDDED_HOMENAGEM_DATA__ && typeof window.__EMBEDDED_HOMENAGEM_DATA__ === "object") {
         Object.assign(appState, window.__EMBEDDED_HOMENAGEM_DATA__);
       }
@@ -3253,12 +3274,15 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
       renderSlide(0);
       MusicEngine.start();
 
+      if (window.CloudBridge) {
+        window.CloudBridge.init();
+      }
+
       if (window.location.hash === "#editar") {
         openEditAuthModal();
       }
     }
 
-    // Atalhos de teclado na apresentação
     document.addEventListener("keydown", (e) => {
       const presModal = document.getElementById("presentationModal");
       const authModal = document.getElementById("authModal");
