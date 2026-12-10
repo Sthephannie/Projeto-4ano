@@ -966,42 +966,38 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         }
       },
 
-      async postToNeonApi(payloadObj) {
-        if (this.directNeonUrl) {
-          return await this.postToDirectNeonSql(payloadObj);
-        }
-        const res = await fetch("/api/homenagem", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payloadObj),
-        });
-        const text = await res.text();
-        let json = {};
-        try {
-          json = JSON.parse(text);
-        } catch (e) {
-          throw new Error("Resposta inválida da Vercel (HTTP " + res.status + ")");
-        }
-        if (!res.ok || !json.ok) {
-          throw new Error(json.error || "Erro HTTP " + res.status);
-        }
-        return json;
-      },
+ writePassword: "",
 
-async postToNeonApi(partData) {
-  const body = JSON.stringify(partData);
+async getWritePassword() {
+  if (this.writePassword) return this.writePassword;
 
-  // Evita mandar à Vercel um único pedido excessivamente grande.
-  if (body.length > 3_500_000) {
-    throw new Error(
-      "Este arquivo ainda ficou grande demais para enviar. Reduza a imagem ou use armazenamento de arquivos."
-    );
+  const password = window.prompt("Digite a senha de gravação da homenagem:");
+
+  if (!password) {
+    throw new Error("Gravação cancelada: a senha não foi informada.");
   }
 
-  const res = await fetch("/api/homenagem", {
+  this.writePassword = password;
+  return password;
+},
+
+async uploadImageDataUrl(dataUrl, folder) {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
+    return dataUrl || "";
+  }
+
+  const password = await this.getWritePassword();
+
+  const res = await fetch("/api/upload-foto", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
+    headers: {
+      "Content-Type": "application/json",
+      "x-admin-password": password,
+    },
+    body: JSON.stringify({
+      dataUrl,
+      folder,
+    }),
   });
 
   const text = await res.text();
@@ -1010,17 +1006,20 @@ async postToNeonApi(partData) {
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(
-      `A API respondeu HTTP ${res.status}: ${text.slice(0, 180)}`
-    );
+    throw new Error(`Resposta inválida do upload (HTTP ${res.status}).`);
   }
 
   if (!res.ok || !json.ok) {
-    throw new Error(json.error || `Erro HTTP ${res.status}`);
+    if (res.status === 401) {
+      this.writePassword = "";
+    }
+
+    throw new Error(json.error || `Erro no upload HTTP ${res.status}.`);
   }
 
-  return json;
+  return json.publicUrl;
 },
+
 
 
       async runDirectNeonQuery(connStr, query, params = []) {
@@ -1214,80 +1213,37 @@ async postToNeonApi(partData) {
         };
       },
 
-      async saveFullStateToNeon(stateObj) {
+  async saveFullStateToNeon(stateObj) {
   if (!this.enabled || this.mode !== "neon") return false;
 
   try {
-    this.updateBadge("⏳ Salvando no Neon...", true);
+    this.updateBadge("⏳ Enviando fotos ao Supabase...", true);
 
-    const meta = { ...stateObj };
-
-    delete meta.students;
-    delete meta.extraMedia;
-
-    // As imagens principais vão separadas, não dentro do objeto de configurações.
-    const mainPhoto = meta.mainPhotoDataUrl || "";
-    const closingImage = meta.closingImageDataUrl || "";
-    const customAudio = meta.customAudioDataUrl || "";
-
-    delete meta.mainPhotoDataUrl;
-    delete meta.closingImageDataUrl;
-    delete meta.customAudioDataUrl;
-
-    await this.postToNeonApi({
-      part: "meta",
-      data: meta,
-    });
-
-    await this.postToNeonApi({
-      part: "asset",
-      key: "mainPhotoDataUrl",
-      value: mainPhoto,
-    });
-
-    await this.postToNeonApi({
-      part: "asset",
-      key: "closingImageDataUrl",
-      value: closingImage,
-    });
-
-    // Só tenta enviar a música personalizada se não for grande demais.
-    if (customAudio.length <= 2_500_000) {
-      await this.postToNeonApi({
-        part: "asset",
-        key: "customAudioDataUrl",
-        value: customAudio,
-      });
-    } else {
-      console.warn(
-        "A música personalizada não foi enviada: arquivo muito grande."
-      );
-    }
+    const meta = this.buildMetaOnly(stateObj);
+    await this.saveMeta(meta);
 
     for (const student of stateObj.students || []) {
-      await this.postToNeonApi({
-        part: "student",
-        id: student.id,
-        data: student,
-      });
+      await this.saveStudent(student);
     }
 
     for (const extra of stateObj.extraMedia || []) {
-      await this.postToNeonApi({
-        part: "extra",
-        id: extra.id,
-        data: extra,
-      });
+      await this.saveExtra(extra);
     }
 
-    this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
+    this.updateBadge("🐘 Fotos no Supabase e dados no Neon", true);
     return true;
-  } catch (err) {
-    console.error("Erro POST Neon:", err);
-    this.updateBadge("⚠️ Erro ao salvar no Neon", false);
+  } catch (error) {
+    console.error("Erro ao sincronizar a homenagem:", error);
+    this.updateBadge("⚠️ Erro ao sincronizar", false);
+
+    if (typeof showToast === "function") {
+      showToast(error.message || "Não foi possível sincronizar a homenagem.", "⚠️");
+    }
+
     return false;
   }
 },
+
 
 
 
@@ -1391,35 +1347,54 @@ async postToNeonApi(partData) {
         this.unsubscribers.push(unsubExtras);
       },
 
-      async saveMeta(metaPayload) {
-        if (!this.enabled) return;
-        if (this.mode === "neon") {
-          this.updateBadge("⏳ Salvando no Neon...", true);
-          await this.postToNeonApi({ part: "meta", data: metaPayload });
-          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
-          return;
-        }
-        if (!this.db || !this.fsOps) return;
-        const { doc, setDoc } = this.fsOps;
-        const base = this.getPublicBasePath();
-        const metaDocRef = doc(this.db, ...base, "homenagem_meta", "main");
-        await setDoc(metaDocRef, metaPayload, { merge: true });
-      },
+async saveMeta(metaPayload) {
+  if (!this.enabled || this.mode !== "neon") return;
+
+  const data = { ...metaPayload };
+
+  data.mainPhotoDataUrl = await this.uploadImageDataUrl(
+    data.mainPhotoDataUrl,
+    "principal"
+  );
+
+  data.closingImageDataUrl = await this.uploadImageDataUrl(
+    data.closingImageDataUrl,
+    "encerramento"
+  );
+
+  await this.postToNeonApi({
+    part: "meta",
+    data,
+  });
+
+  this.updateBadge("🐘 Salvo no Neon e no Supabase", true);
+},
+
 
       async saveStudent(student) {
-        if (!this.enabled || !student || !student.id) return;
-        if (this.mode === "neon") {
-          this.updateBadge("⏳ Salvando no Neon...", true);
-          await this.postToNeonApi({ part: "student", id: student.id, data: student });
-          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
-          return;
-        }
-        if (!this.db || !this.fsOps) return;
-        const { doc, setDoc } = this.fsOps;
-        const base = this.getPublicBasePath();
-        const stRef = doc(this.db, ...base, "homenagem_students", student.id);
-        await setDoc(stRef, student);
-      },
+  if (!this.enabled || this.mode !== "neon" || !student?.id) return;
+
+  const data = { ...student };
+
+  data.photoUrl = await this.uploadImageDataUrl(
+    data.photoUrl,
+    `aluno-${student.id}`
+  );
+
+  data.caricatureUrl = await this.uploadImageDataUrl(
+    data.caricatureUrl,
+    `aluno-${student.id}`
+  );
+
+  await this.postToNeonApi({
+    part: "student",
+    id: student.id,
+    data,
+  });
+
+  this.updateBadge("🐘 Salvo no Neon e no Supabase", true);
+},
+
 
       async deleteStudent(studentId) {
         if (!this.enabled || !studentId) return;
@@ -1436,20 +1411,26 @@ async postToNeonApi(partData) {
       },
 
       async saveExtra(extraItem) {
-        if (!this.enabled || !extraItem || !extraItem.id) return;
-        if (this.mode === "neon") {
-          if (extraItem.type === "video" && extraItem.dataUrl && extraItem.dataUrl.length > 2.5 * 1024 * 1024) return;
-          this.updateBadge("⏳ Salvando no Neon...", true);
-          await this.postToNeonApi({ part: "extra", id: extraItem.id, data: extraItem });
-          this.updateBadge("🐘 Salvo no Neon (Nuvem)", true);
-          return;
-        }
-        if (!this.db || !this.fsOps) return;
-        const { doc, setDoc } = this.fsOps;
-        const base = this.getPublicBasePath();
-        const exRef = doc(this.db, ...base, "homenagem_extras", extraItem.id);
-        await setDoc(exRef, extraItem);
-      },
+  if (!this.enabled || this.mode !== "neon" || !extraItem?.id) return;
+
+  const data = { ...extraItem };
+
+  if (data.type === "image") {
+    data.dataUrl = await this.uploadImageDataUrl(
+      data.dataUrl,
+      `extra-${extraItem.id}`
+    );
+  }
+
+  await this.postToNeonApi({
+    part: "extra",
+    id: extraItem.id,
+    data,
+  });
+
+  this.updateBadge("🐘 Salvo no Neon e no Supabase", true);
+},
+
 
       async deleteExtra(extraId) {
         if (!this.enabled || !extraId) return;

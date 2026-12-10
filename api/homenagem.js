@@ -24,6 +24,17 @@ export default async function handler(req, res) {
       error: 'Método não permitido.',
     });
   }
+if (req.method === "POST") {
+  const expectedPassword = process.env.HOMENAGEM_ADMIN_PASSWORD;
+  const receivedPassword = req.headers["x-admin-password"];
+
+  if (!expectedPassword || receivedPassword !== expectedPassword) {
+    return res.status(401).json({
+      ok: false,
+      error: "Senha de gravação incorreta ou não configurada.",
+    });
+  }
+}
 
   const databaseUrl = process.env.DATABASE_URL;
 
