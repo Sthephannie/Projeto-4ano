@@ -1746,6 +1746,26 @@ async saveMeta(metaPayload) {
       "🎓"
     );
 
+const HOMENAGEM_SUPABASE_PUBLIC_BASE =
+  "https://tuwgtclsbuofzxuhgqmv.supabase.co/storage/v1/object/public/homenagem-fotos";
+
+const SUPABASE_MAIN_PHOTO =
+  `${HOMENAGEM_SUPABASE_PUBLIC_BASE}/Foto%20principal/turma.webp`;
+
+function supabaseStudentImage(folder, studentName, suffix = "") {
+  const slug = String(studentName || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const filename = `${slug}${suffix}.webp`;
+
+  return `${SUPABASE_PUBLIC_BASE}/${encodeURIComponent(folder)}/${encodeURIComponent(filename)}`;
+}
+
+
     function canvasToWebPDataUrl(canvas, quality = 0.80) {
       const webpData = canvas.toDataURL("image/webp", quality);
       if (webpData && webpData.startsWith("data:image/webp")) {
@@ -2343,7 +2363,9 @@ function applySupabasePhotoUrls() {
       applySupabasePhotoUrls();
 
       const mainImg = document.getElementById("mainClassPhoto");
-      if (mainImg) mainImg.src = appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER;
+      if (mainImg) {
+  mainImg.src = appState.mainPhotoDataUrl || SUPABASE_MAIN_PHOTO;
+}
 
       const heroTitle = document.getElementById("heroTitle");
       const heroMessage = document.getElementById("heroMessage");
@@ -2512,7 +2534,7 @@ function applySupabasePhotoUrls() {
       slides.push({
         type: "cover",
         badge: "1. Foto Principal da Turma",
-        photoUrl: appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER,
+        photoUrl: appState.mainPhotoDataUrl || SUPABASE_MAIN_PHOTO,
         titleHtml: appState.heroTitleHtml,
         message: appState.heroMessageText
       });
@@ -2523,8 +2545,8 @@ function applySupabasePhotoUrls() {
           type: "student",
           badge: `2. Alunos em Ordem Alfabética (${index + 1} de ${appState.students.length})`,
           name: st.name,
-          photoUrl: st.photoUrl || createSvgPlaceholder(st.name, "", "#0284c7", "#1e3a8a", "📷"),
-          caricatureUrl: st.caricatureUrl || createSvgPlaceholder(st.name, "", "#7c3aed", "#312e81", "🎨")
+          photoUrl: st.photoUrl || supabaseStudentImage("Alunos", st.name),
+          caricatureUrl: st.caricatureUrl || supabaseStudentImage("Caricatura", st.name, "_resultado")
         });
       });
 
