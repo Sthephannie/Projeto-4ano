@@ -27,11 +27,11 @@ export default async function handler(req, res) {
 
   try {
     const sql = neon(dbUrl);
-    
+
     // GET: Reconstrói a homenagem completa a partir dos registros leves
     if (req.method === 'GET') {
       const rows = await sql`
-        SELECT id, payload FROM homenagem_turma_4ano
+        SELECT id, data AS payload FROM homenagem_state
       `;
 
       if (!rows || rows.length === 0) {
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
       if (body.part === 'meta') {
         const jsonStr = JSON.stringify(body.data || {});
         await sql`
-          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          INSERT INTO homenagem_state (id, data, updated_at)
           VALUES ('meta_2026', ${jsonStr}::jsonb, NOW())
           ON CONFLICT (id)
           DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
         const rowId = 'st_item_' + String(body.id);
         const jsonStr = JSON.stringify(body.data || {});
         await sql`
-          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          INSERT INTO homenagem_state (id, data, updated_at)
           VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
           ON CONFLICT (id)
           DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
 
       if (body.part === 'delete_student' && body.id) {
         const rowId = 'st_item_' + String(body.id);
-        await sql`DELETE FROM homenagem_turma_4ano WHERE id = ${rowId}`;
+        await sql`DELETE FROM homenagem_state WHERE id = ${rowId}`;
         return res.status(200).json({ ok: true });
       }
 
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
         const rowId = 'ex_item_' + String(body.id);
         const jsonStr = JSON.stringify(body.data || {});
         await sql`
-          INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+          INSERT INTO homenagem_state (id, data, updated_at)
           VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
           ON CONFLICT (id)
           DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
@@ -116,17 +116,17 @@ export default async function handler(req, res) {
 
       if (body.part === 'delete_extra' && body.id) {
         const rowId = 'ex_item_' + String(body.id);
-        await sql`DELETE FROM homenagem_turma_4ano WHERE id = ${rowId}`;
+        await sql`DELETE FROM homenagem_state WHERE id = ${rowId}`;
         return res.status(200).json({ ok: true });
       }
 
       // Fallback legado
       const jsonStr = JSON.stringify(body);
       await sql`
-        INSERT INTO homenagem_turma_4ano (id, payload, updated_at)
+        INSERT INTO homenagem_state (id, data, updated_at)
         VALUES ('main_2026', ${jsonStr}::jsonb, NOW())
         ON CONFLICT (id)
-        DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+        DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
       `;
 
       return res.status(200).json({ ok: true, message: 'Salvo no Neon com sucesso!' });
