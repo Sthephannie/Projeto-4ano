@@ -1855,6 +1855,43 @@ async saveMeta(metaPayload) {
         .trim();
     }
 
+const SUPABASE_PUBLIC_BASE =
+  "https://tuwgtclsbuofzxuhgqmv.supabase.co/storage/v1/object/public/homenagem-fotos";
+
+function getSupabaseImageUrl(folder, filename) {
+  const safeFolder = encodeURIComponent(folder);
+  const safeFilename = encodeURIComponent(filename);
+
+  return `${SUPABASE_PUBLIC_BASE}/${safeFolder}/${safeFilename}`;
+}
+
+function getPhotoSlug(name) {
+  return normalizeKey(name).replace(/\s+/g, "-");
+}
+
+function applySupabasePhotoUrls() {
+  // Foto da capa: pasta "Foto principal", arquivo "turma.webp"
+  appState.mainPhotoDataUrl = getSupabaseImageUrl(
+    "Foto principal",
+    "turma.webp"
+  );
+
+  // Fotos e caricaturas: o nome do arquivo precisa corresponder ao nome do aluno.
+  for (const student of appState.students || []) {
+    const slug = getPhotoSlug(student.name);
+
+    student.photoUrl = getSupabaseImageUrl(
+      "Alunos",
+      `${slug}.webp`
+    );
+
+    student.caricatureUrl = getSupabaseImageUrl(
+      "Caricatura",
+      `${slug}__resultado.webp`
+    );
+  }
+}
+
     function findMatchingStudentIndex(key, extraFilter = () => true) {
       if (!key) return -1;
       let idx = appState.students.findIndex((s) => extraFilter(s) && normalizeKey(s.name) === key);
@@ -2302,6 +2339,8 @@ async saveMeta(metaPayload) {
     }
 
     function renderAll() {
+      applySupabasePhotoUrls();
+
       const mainImg = document.getElementById("mainClassPhoto");
       if (mainImg) mainImg.src = appState.mainPhotoDataUrl || DEFAULT_MAIN_COVER;
 
@@ -2466,6 +2505,7 @@ async saveMeta(metaPayload) {
     }
 
     function buildSlidesList() {
+      applySupabasePhotoUrls();
       const slides = [];
 
       slides.push({
