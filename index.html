@@ -1754,7 +1754,13 @@ function getSupabaseImageUrl(folder, filename) {
 }
 
 function getPhotoSlug(name) {
-  return normalizeKey(name).replace(/\s+/g, "-");
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 const SUPABASE_MAIN_PHOTO = getSupabaseImageUrl(
