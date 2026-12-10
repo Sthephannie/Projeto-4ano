@@ -988,6 +988,41 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
         return json;
       },
 
+async postToNeonApi(partData) {
+  const body = JSON.stringify(partData);
+
+  // Evita mandar à Vercel um único pedido excessivamente grande.
+  if (body.length > 3_500_000) {
+    throw new Error(
+      "Este arquivo ainda ficou grande demais para enviar. Reduza a imagem ou use armazenamento de arquivos."
+    );
+  }
+
+  const res = await fetch("/api/homenagem", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+
+  const text = await res.text();
+  let json;
+
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(
+      `A API respondeu HTTP ${res.status}: ${text.slice(0, 180)}`
+    );
+  }
+
+  if (!res.ok || !json.ok) {
+    throw new Error(json.error || `Erro HTTP ${res.status}`);
+  }
+
+  return json;
+},
+
+
       async runDirectNeonQuery(connStr, query, params = []) {
         const cleaned = extractNeonConnectionString(connStr);
         const parsed = new URL(cleaned.replace(/^postgres(ql)?:\/\//i, "https://"));
@@ -1185,49 +1220,60 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
   try {
     this.updateBadge("⏳ Salvando no Neon...", true);
 
-    const sendPart = async (partData) => {
-      const res = await fetch("/api/homenagem", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(partData),
-      });
-
-      const text = await res.text();
-      let json = null;
-
-      try {
-        json = JSON.parse(text);
-      } catch {
-        throw new Error(`A API respondeu HTTP ${res.status}: ${text.slice(0, 180)}`);
-      }
-
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || `Erro HTTP ${res.status}`);
-      }
-    };
-
-    // Envia configurações sem incluir as listas grandes de fotos
     const meta = { ...stateObj };
+
     delete meta.students;
     delete meta.extraMedia;
 
-    await sendPart({
+    // As imagens principais vão separadas, não dentro do objeto de configurações.
+    const mainPhoto = meta.mainPhotoDataUrl || "";
+    const closingImage = meta.closingImageDataUrl || "";
+    const customAudio = meta.customAudioDataUrl || "";
+
+    delete meta.mainPhotoDataUrl;
+    delete meta.closingImageDataUrl;
+    delete meta.customAudioDataUrl;
+
+    await this.postToNeonApi({
       part: "meta",
       data: meta,
     });
 
-    // Envia cada aluno e sua foto em uma requisição separada
+    await this.postToNeonApi({
+      part: "asset",
+      key: "mainPhotoDataUrl",
+      value: mainPhoto,
+    });
+
+    await this.postToNeonApi({
+      part: "asset",
+      key: "closingImageDataUrl",
+      value: closingImage,
+    });
+
+    // Só tenta enviar a música personalizada se não for grande demais.
+    if (customAudio.length <= 2_500_000) {
+      await this.postToNeonApi({
+        part: "asset",
+        key: "customAudioDataUrl",
+        value: customAudio,
+      });
+    } else {
+      console.warn(
+        "A música personalizada não foi enviada: arquivo muito grande."
+      );
+    }
+
     for (const student of stateObj.students || []) {
-      await sendPart({
+      await this.postToNeonApi({
         part: "student",
         id: student.id,
         data: student,
       });
     }
 
-    // Envia cada mídia extra separadamente
     for (const extra of stateObj.extraMedia || []) {
-      await sendPart({
+      await this.postToNeonApi({
         part: "extra",
         id: extra.id,
         data: extra,
@@ -1242,6 +1288,7 @@ PROFª WIVIANI SIMONACI DE LIMA • 09-12-2026</div>
     return false;
   }
 },
+
 
 
       async init() {

@@ -12,41 +12,36 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  const dbUrl = process.env.DATABASE_URL;
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return res.status(405).json({
+      ok: false,
+      error: 'Método não permitido.',
+    });
+  }
 
-  if (!dbUrl) {
+  const databaseUrl = process.env.DATABASE_URL;
+
+  if (!databaseUrl) {
     return res.status(500).json({
       ok: false,
-      error: 'DATABASE_URL não está disponível neste ambiente da Vercel.',
+      error: 'DATABASE_URL não está disponível nesta função da Vercel.',
     });
   }
 
   try {
-    const sql = neon(dbUrl);
-
-    // Salva ou atualiza uma linha na tabela existente.
-    const saveRow = async (id, data) => {
-      const json = JSON.stringify(data ?? {});
-
-      await sql`
-        INSERT INTO homenagem_state (id, data, updated_at)
-        VALUES (${id}, ${json}::jsonb, NOW())
-        ON CONFLICT (id)
-        DO UPDATE SET
-          data = EXCLUDED.data,
-          updated_at = NOW()
-      `;
-    };
+    const sql = neon(databaseUrl);
 
     if (req.method === 'GET') {
       const rows = await sql`
         SELECT id, data
         FROM homenagem_state
+        ORDER BY id
       `;
 
       if (!rows || rows.length === 0) {
@@ -56,7 +51,7 @@ export default async function handler(req, res) {
       const metaRow = rows.find((row) => row.id === 'meta_2026');
       const legacyRow = rows.find((row) => row.id === 'main_2026');
 
-      if (metaRow) {
+      if (metaRow && metaRow.data) {
         const students = rows
           .filter((row) => String(row.id).startsWith('st_item_'))
           .map((row) => row.data);
@@ -75,7 +70,7 @@ export default async function handler(req, res) {
         });
       }
 
-      if (legacyRow) {
+      if (legacyRow && legacyRow.data) {
         return res.status(200).json({
           ok: true,
           data: legacyRow.data,
@@ -85,76 +80,107 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, data: null });
     }
 
-    if (req.method === 'POST') {
-      let body = req.body;
+    let body = req.body;
 
-      if (typeof body === 'string') {
+    if (typeof body === 'string') {
+      try {
         body = JSON.parse(body);
-      }
-
-      if (!body || typeof body !== 'object') {
+      } catch {
         return res.status(400).json({
           ok: false,
-          error: 'Dados inválidos.',
+          error: 'O corpo da solicitação não contém JSON válido.',
         });
       }
+    }
 
-      if (body.part === 'meta') {
-        await saveRow('meta_2026', body.data || {});
-        return res.status(200).json({ ok: true });
-      }
-
-      if (body.part === 'student' && body.id) {
-        await saveRow(`st_item_${String(body.id)}`, body.data || {});
-        return res.status(200).json({ ok: true });
-      }
-
-      if (body.part === 'delete_student' && body.id) {
-        const rowId = `st_item_${String(body.id)}`;
-
-        await sql`
-          DELETE FROM homenagem_state
-          WHERE id = ${rowId}
-        `;
-
-        return res.status(200).json({ ok: true });
-      }
-
-      if (body.part === 'extra' && body.id) {
-        await saveRow(`ex_item_${String(body.id)}`, body.data || {});
-        return res.status(200).json({ ok: true });
-      }
-
-      if (body.part === 'delete_extra' && body.id) {
-        const rowId = `ex_item_${String(body.id)}`;
-
-        await sql`
-          DELETE FROM homenagem_state
-          WHERE id = ${rowId}
-        `;
-
-        return res.status(200).json({ ok: true });
-      }
-
-      // Compatibilidade com dados enviados no formato antigo.
-      await saveRow('main_2026', body);
-
-      return res.status(200).json({
-        ok: true,
-        message: 'Salvo no Neon com sucesso.',
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Dados inválidos.',
       });
     }
 
-    return res.status(405).json({
-      ok: false,
-      error: 'Método não permitido.',
+    const part = body.part;
+
+    if (part === 'meta') {
+      const jsonData = JSON.stringify(body.data || {});
+
+      await sql`
+        INSERT INTO homenagem_state (id, data, updated_at)
+        VALUES ('meta_2026', ${jsonData}::jsonb, NOW())
+        ON CONFLICT (id)
+        DO UPDATE SET
+          data = EXCLUDED.data,
+          updated_at = NOW()
+      `;
+
+      return res.status(200).json({ ok: true });
+    }
+
+    if (part === 'student' || part === 'extra') {
+      if (body.id === undefined || body.id === null || String(body.id) === '') {
+        return res.status(400).json({
+          ok: false,
+          error: 'O registro precisa ter um id.',
+        });
+      }
+
+      const prefix = part === 'student' ? 'st_item_' : 'ex_item_';
+      const rowId = prefix + String(body.id);
+      const jsonData = JSON.stringify(body.data || {});
+
+      await sql`
+        INSERT INTO homenagem_state (id, data, updated_at)
+        VALUES (${rowId}, ${jsonData}::jsonb, NOW())
+        ON CONFLICT (id)
+        DO UPDATE SET
+          data = EXCLUDED.data,
+          updated_at = NOW()
+      `;
+
+      return res.status(200).json({ ok: true });
+    }
+
+    if (part === 'delete_student' || part === 'delete_extra') {
+      if (body.id === undefined || body.id === null || String(body.id) === '') {
+        return res.status(400).json({
+          ok: false,
+          error: 'É necessário informar o id do registro a excluir.',
+        });
+      }
+
+      const prefix = part === 'delete_student' ? 'st_item_' : 'ex_item_';
+      const rowId = prefix + String(body.id);
+
+      await sql`
+        DELETE FROM homenagem_state
+        WHERE id = ${rowId}
+      `;
+
+      return res.status(200).json({ ok: true });
+    }
+
+    const legacyJson = JSON.stringify(body);
+
+    await sql`
+      INSERT INTO homenagem_state (id, data, updated_at)
+      VALUES ('main_2026', ${legacyJson}::jsonb, NOW())
+      ON CONFLICT (id)
+      DO UPDATE SET
+        data = EXCLUDED.data,
+        updated_at = NOW()
+    `;
+
+    return res.status(200).json({
+      ok: true,
+      message: 'Salvo no Neon com sucesso.',
     });
   } catch (err) {
-    console.error('Erro no banco Neon:', err);
+    console.error('Erro na API do Neon:', err);
 
     return res.status(500).json({
       ok: false,
-      error: err.message || 'Erro interno no Neon.',
+      error: err?.message || 'Erro interno na API do Neon.',
     });
   }
 }
