@@ -1892,6 +1892,7 @@ function applySupabasePhotoUrls() {
   }
 }
 
+
     function findMatchingStudentIndex(key, extraFilter = () => true) {
       if (!key) return -1;
       let idx = appState.students.findIndex((s) => extraFilter(s) && normalizeKey(s.name) === key);
