@@ -18,123 +18,143 @@ export default async function handler(req, res) {
   }
 
   const dbUrl = process.env.DATABASE_URL;
+
   if (!dbUrl) {
     return res.status(500).json({
       ok: false,
-      error: 'Variável DATABASE_URL do Neon não configurada na Vercel.',
+      error: 'DATABASE_URL não está disponível neste ambiente da Vercel.',
     });
   }
 
   try {
     const sql = neon(dbUrl);
 
-    // GET: Reconstrói a homenagem completa a partir dos registros leves
+    // Salva ou atualiza uma linha na tabela existente.
+    const saveRow = async (id, data) => {
+      const json = JSON.stringify(data ?? {});
+
+      await sql`
+        INSERT INTO homenagem_state (id, data, updated_at)
+        VALUES (${id}, ${json}::jsonb, NOW())
+        ON CONFLICT (id)
+        DO UPDATE SET
+          data = EXCLUDED.data,
+          updated_at = NOW()
+      `;
+    };
+
     if (req.method === 'GET') {
       const rows = await sql`
-        SELECT id, data AS payload FROM homenagem_state
+        SELECT id, data
+        FROM homenagem_state
       `;
 
       if (!rows || rows.length === 0) {
         return res.status(200).json({ ok: true, data: null });
       }
 
-      const metaRow = rows.find((r) => r.id === 'meta_2026');
-      const legacyRow = rows.find((r) => r.id === 'main_2026');
+      const metaRow = rows.find((row) => row.id === 'meta_2026');
+      const legacyRow = rows.find((row) => row.id === 'main_2026');
 
-      if (metaRow && metaRow.payload) {
+      if (metaRow) {
         const students = rows
-          .filter((r) => r.id.startsWith('st_item_'))
-          .map((r) => r.payload);
+          .filter((row) => String(row.id).startsWith('st_item_'))
+          .map((row) => row.data);
+
         const extraMedia = rows
-          .filter((r) => r.id.startsWith('ex_item_'))
-          .map((r) => r.payload);
+          .filter((row) => String(row.id).startsWith('ex_item_'))
+          .map((row) => row.data);
 
         return res.status(200).json({
           ok: true,
           data: {
-            ...metaRow.payload,
+            ...metaRow.data,
             students,
             extraMedia,
           },
         });
       }
 
-      if (legacyRow && legacyRow.payload) {
-        return res.status(200).json({ ok: true, data: legacyRow.payload });
+      if (legacyRow) {
+        return res.status(200).json({
+          ok: true,
+          data: legacyRow.data,
+        });
       }
 
       return res.status(200).json({ ok: true, data: null });
     }
 
-    // POST: Salva em partes leves para nunca atingir o limite de 4.5MB da Vercel
     if (req.method === 'POST') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      let body = req.body;
+
+      if (typeof body === 'string') {
+        body = JSON.parse(body);
+      }
+
       if (!body || typeof body !== 'object') {
-        return res.status(400).json({ ok: false, error: 'Dados inválidos.' });
+        return res.status(400).json({
+          ok: false,
+          error: 'Dados inválidos.',
+        });
       }
 
       if (body.part === 'meta') {
-        const jsonStr = JSON.stringify(body.data || {});
-        await sql`
-          INSERT INTO homenagem_state (id, data, updated_at)
-          VALUES ('meta_2026', ${jsonStr}::jsonb, NOW())
-          ON CONFLICT (id)
-          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-        `;
+        await saveRow('meta_2026', body.data || {});
         return res.status(200).json({ ok: true });
       }
 
       if (body.part === 'student' && body.id) {
-        const rowId = 'st_item_' + String(body.id);
-        const jsonStr = JSON.stringify(body.data || {});
-        await sql`
-          INSERT INTO homenagem_state (id, data, updated_at)
-          VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
-          ON CONFLICT (id)
-          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-        `;
+        await saveRow(`st_item_${String(body.id)}`, body.data || {});
         return res.status(200).json({ ok: true });
       }
 
       if (body.part === 'delete_student' && body.id) {
-        const rowId = 'st_item_' + String(body.id);
-        await sql`DELETE FROM homenagem_state WHERE id = ${rowId}`;
+        const rowId = `st_item_${String(body.id)}`;
+
+        await sql`
+          DELETE FROM homenagem_state
+          WHERE id = ${rowId}
+        `;
+
         return res.status(200).json({ ok: true });
       }
 
       if (body.part === 'extra' && body.id) {
-        const rowId = 'ex_item_' + String(body.id);
-        const jsonStr = JSON.stringify(body.data || {});
-        await sql`
-          INSERT INTO homenagem_state (id, data, updated_at)
-          VALUES (${rowId}, ${jsonStr}::jsonb, NOW())
-          ON CONFLICT (id)
-          DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-        `;
+        await saveRow(`ex_item_${String(body.id)}`, body.data || {});
         return res.status(200).json({ ok: true });
       }
 
       if (body.part === 'delete_extra' && body.id) {
-        const rowId = 'ex_item_' + String(body.id);
-        await sql`DELETE FROM homenagem_state WHERE id = ${rowId}`;
+        const rowId = `ex_item_${String(body.id)}`;
+
+        await sql`
+          DELETE FROM homenagem_state
+          WHERE id = ${rowId}
+        `;
+
         return res.status(200).json({ ok: true });
       }
 
-      // Fallback legado
-      const jsonStr = JSON.stringify(body);
-      await sql`
-        INSERT INTO homenagem_state (id, data, updated_at)
-        VALUES ('main_2026', ${jsonStr}::jsonb, NOW())
-        ON CONFLICT (id)
-        DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
-      `;
+      // Compatibilidade com dados enviados no formato antigo.
+      await saveRow('main_2026', body);
 
-      return res.status(200).json({ ok: true, message: 'Salvo no Neon com sucesso!' });
+      return res.status(200).json({
+        ok: true,
+        message: 'Salvo no Neon com sucesso.',
+      });
     }
 
-    return res.status(405).json({ ok: false, error: 'Método não permitido.' });
+    return res.status(405).json({
+      ok: false,
+      error: 'Método não permitido.',
+    });
   } catch (err) {
     console.error('Erro no banco Neon:', err);
-    return res.status(500).json({ ok: false, error: err.message || 'Erro interno no Neon.' });
+
+    return res.status(500).json({
+      ok: false,
+      error: err.message || 'Erro interno no Neon.',
+    });
   }
 }
