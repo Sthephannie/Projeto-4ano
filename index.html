@@ -1746,6 +1746,7 @@ async saveMeta(metaPayload) {
       "🎓"
     );
 
+
 const SUPABASE_PUBLIC_BASE =
   "https://tuwgtclsbuofzxuhgqmv.supabase.co/storage/v1/object/public/homenagem-fotos";
 
@@ -1775,21 +1776,52 @@ function supabaseStudentImage(folder, studentName, suffix = "") {
 }
 
 function applySupabasePhotoUrls() {
-  // A foto principal usa sempre o arquivo público do Supabase.
   appState.mainPhotoDataUrl = SUPABASE_MAIN_PHOTO;
 
-  // Para cada aluno que já existe na lista do site, monta os links das imagens.
+  // Nomes de fotos que diferem do nome mostrado no cartão.
+  const photoFiles = {
+    "nicolas-saraiva": "nicollas-saraiva.webp",
+    "nicollas-saraiva": "nicollas-saraiva.webp",
+    "mariane": "mariane.webp",
+    "marianna": "marianna.webp",
+    // Compatibilidade enquanto os cartões ainda tiverem os nomes antigos.
+    "mariana": "mariane.webp",
+    "mariano": "marianna.webp"
+  };
+
+  // Nomes exatos dos arquivos na pasta Caricatura.
+  const caricatureFiles = {
+    "aldemir-miguel": "aldemir__resultado.webp",
+    "arthur-lima": "arthur__resultado.webp",
+    "axel-murilo": "axel_resultado.webp",
+    "davi-lucas": "davi-lucas_resultado.webp",
+    "elias-miguel": "elias_resultado.webp",
+    "joao-a": "joao-arthur__resultado.webp",
+    "joao-arthur": "joao-arthur__resultado.webp",
+    "kennedy-arthur": "kennedy__resultado.webp",
+    "mariane": "mariane_resultado.webp",
+    "marianna": "marianna_resultado.webp",
+    "mariana": "mariane_resultado.webp",
+    "mariano": "marianna_resultado.webp",
+    "miguel-anderson": "miguel_resultado.webp",
+    "nicolas-saraiva": "nicollas-saraiva.webp",
+    "nicollas-saraiva": "nicollas-saraiva.webp",
+    "paula-fernanda": "paula__resultado.webp",
+    "samuel-pontual": "samuel_resultado.webp",
+    "vitoria-raynne": "vitoria__resultado.webp"
+  };
+
   for (const student of appState.students || []) {
     const slug = getPhotoSlug(student.name);
 
     student.photoUrl = getSupabaseImageUrl(
       "Alunos",
-      `${slug}.webp`
+      photoFiles[slug] || `${slug}.webp`
     );
 
     student.caricatureUrl = getSupabaseImageUrl(
       "Caricatura",
-      `${slug}__resultado.webp`
+      caricatureFiles[slug] || `${slug}__resultado.webp`
     );
   }
 }
