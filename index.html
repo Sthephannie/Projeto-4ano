@@ -1778,19 +1778,37 @@ function supabaseStudentImage(folder, studentName, suffix = "") {
 function applySupabasePhotoUrls() {
   appState.mainPhotoDataUrl = SUPABASE_MAIN_PHOTO;
 
-  // Exceções confirmadas para arquivos da pasta Alunos.
+  // Nomes de fotos que diferem do nome mostrado no cartão.
   const photoFiles = {
-    "nicolas-saraiva": "nicollas-saraiva.webp"
+    "nicolas-saraiva": "nicollas-saraiva.webp",
+    "nicollas-saraiva": "nicollas-saraiva.webp",
+    "mariane": "mariane.webp",
+    "marianna": "marianna.webp",
+    // Compatibilidade enquanto os cartões ainda tiverem os nomes antigos.
+    "mariana": "mariane.webp",
+    "mariano": "marianna.webp"
   };
 
-  // Exceções confirmadas nas capturas da pasta Caricatura.
+  // Nomes exatos dos arquivos na pasta Caricatura.
   const caricatureFiles = {
     "aldemir-miguel": "aldemir__resultado.webp",
     "arthur-lima": "arthur__resultado.webp",
-    "axel-murilo": "axel__resultado.webp",
-    "elias-miguel": "elias__resultado.webp",
+    "axel-murilo": "axel_resultado.webp",
+    "davi-lucas": "davi-lucas_resultado.webp",
+    "elias-miguel": "elias_resultado.webp",
+    "joao-a": "joao-arthur__resultado.webp",
+    "joao-arthur": "joao-arthur__resultado.webp",
     "kennedy-arthur": "kennedy__resultado.webp",
-    "nicolas-saraiva": "nicollas__resultado.webp"
+    "mariane": "mariane_resultado.webp",
+    "marianna": "marianna_resultado.webp",
+    "mariana": "mariane_resultado.webp",
+    "mariano": "marianna_resultado.webp",
+    "miguel-anderson": "miguel_resultado.webp",
+    "nicolas-saraiva": "nicollas-saraiva.webp",
+    "nicollas-saraiva": "nicollas-saraiva.webp",
+    "paula-fernanda": "paula__resultado.webp",
+    "samuel-pontual": "samuel_resultado.webp",
+    "vitoria-raynne": "vitoria__resultado.webp"
   };
 
   for (const student of appState.students || []) {
