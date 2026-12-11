@@ -1746,6 +1746,7 @@ async saveMeta(metaPayload) {
       "🎓"
     );
 
+
 const SUPABASE_PUBLIC_BASE =
   "https://tuwgtclsbuofzxuhgqmv.supabase.co/storage/v1/object/public/homenagem-fotos";
 
@@ -1775,21 +1776,34 @@ function supabaseStudentImage(folder, studentName, suffix = "") {
 }
 
 function applySupabasePhotoUrls() {
-  // A foto principal usa sempre o arquivo público do Supabase.
   appState.mainPhotoDataUrl = SUPABASE_MAIN_PHOTO;
 
-  // Para cada aluno que já existe na lista do site, monta os links das imagens.
+  // Exceções confirmadas para arquivos da pasta Alunos.
+  const photoFiles = {
+    "nicolas-saraiva": "nicollas-saraiva.webp"
+  };
+
+  // Exceções confirmadas nas capturas da pasta Caricatura.
+  const caricatureFiles = {
+    "aldemir-miguel": "aldemir__resultado.webp",
+    "arthur-lima": "arthur__resultado.webp",
+    "axel-murilo": "axel__resultado.webp",
+    "elias-miguel": "elias__resultado.webp",
+    "kennedy-arthur": "kennedy__resultado.webp",
+    "nicolas-saraiva": "nicollas__resultado.webp"
+  };
+
   for (const student of appState.students || []) {
     const slug = getPhotoSlug(student.name);
 
     student.photoUrl = getSupabaseImageUrl(
       "Alunos",
-      `${slug}.webp`
+      photoFiles[slug] || `${slug}.webp`
     );
 
     student.caricatureUrl = getSupabaseImageUrl(
       "Caricatura",
-      `${slug}__resultado.webp`
+      caricatureFiles[slug] || `${slug}__resultado.webp`
     );
   }
 }
